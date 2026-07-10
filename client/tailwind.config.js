@@ -15,110 +15,188 @@ export default {
     },
     extend: {
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
+        // ── Semantic tokens (mapped from CSS vars) ──────────────────────────
+        border:     'hsl(var(--border))',
+        input:      'hsl(var(--input))',
+        ring:       'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
+          DEFAULT:    'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
         },
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
+          DEFAULT:    'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
         },
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
+          DEFAULT:    'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: 'hsl(var(--muted))',
+          DEFAULT:    'hsl(var(--muted))',
           foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
+          DEFAULT:    'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
         popover: {
-          DEFAULT: 'hsl(var(--popover))',
+          DEFAULT:    'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
         },
         card: {
-          DEFAULT: 'hsl(var(--card))',
+          DEFAULT:    'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // Brand colors — indigo family aligned with #4F46E5 (ResumeAI palette)
-        brand: {
-          50:  '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',   // indigo-500
-          600: '#4f46e5',   // ← primary #4F46E5
-          700: '#4338ca',   // ← primary-hover #4338CA
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
+
+        // ── Blue primary scale (Stripe / Vercel / Linear standard) ─────────
+        blue: {
+          50:  '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          300: '#93C5FD',
+          400: '#60A5FA',
+          500: '#3B82F6',
+          600: '#2563EB', // ← primary
+          700: '#1D4ED8', // ← primary-hover
+          800: '#1E40AF',
+          900: '#1E3A8A',
+          950: '#172554',
+        },
+
+        // ── Semantic status colors ──────────────────────────────────────────
+        success: {
+          DEFAULT:    'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
+          muted:      'hsl(var(--success-muted))',
+        },
+        warning: {
+          DEFAULT:    'hsl(var(--warning))',
+          foreground: 'hsl(var(--warning-foreground))',
+          muted:      'hsl(var(--warning-muted))',
+        },
+        danger: {
+          DEFAULT:    'hsl(var(--danger))',
+          foreground: 'hsl(var(--danger-foreground))',
+          muted:      'hsl(var(--danger-muted))',
         },
       },
+
+      // ── Border radius — fixed values, not relative to --radius ────────────
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
-        xl: 'calc(var(--radius) + 4px)',
-        '2xl': 'calc(var(--radius) + 8px)',
+        none: '0',
+        sm:   '4px',
+        DEFAULT: '6px',
+        md:   '6px',
+        lg:   '8px',
+        xl:   '12px',
+        '2xl': '16px',
+        '3xl': '24px',
+        full: '9999px',
       },
+
+      // ── Box shadows — layered, enterprise-style ────────────────────────────
+      boxShadow: {
+        xs:  '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        sm:  '0 1px 3px 0 rgb(0 0 0 / 0.10), 0 1px 2px -1px rgb(0 0 0 / 0.10)',
+        DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.10), 0 1px 2px -1px rgb(0 0 0 / 0.10)',
+        md:  '0 4px 6px -1px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.10)',
+        lg:  '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.10)',
+        xl:  '0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.10)',
+        '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+        inner: 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
+        none: 'none',
+        // Focus ring (accessible, not glowy)
+        'focus-ring': '0 0 0 3px hsl(var(--ring) / 0.35)',
+        // Card hover — barely-there lift
+        'card-hover': '0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 6px -2px rgb(0 0 0 / 0.06)',
+        // Popover / dropdown
+        'popover': '0 4px 6px -1px rgb(0 0 0 / 0.10), 0 10px 20px -4px rgb(0 0 0 / 0.10)',
+      },
+
+      // ── Typography ─────────────────────────────────────────────────────────
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+      },
+
+      fontSize: {
+        '2xs': ['0.625rem', { lineHeight: '1rem' }],
+        xs:   ['0.75rem',  { lineHeight: '1rem' }],
+        sm:   ['0.875rem', { lineHeight: '1.25rem' }],
+        base: ['1rem',     { lineHeight: '1.5rem' }],
+        lg:   ['1.125rem', { lineHeight: '1.75rem' }],
+        xl:   ['1.25rem',  { lineHeight: '1.75rem' }],
+        '2xl': ['1.5rem',  { lineHeight: '2rem' }],
+        '3xl': ['1.875rem',{ lineHeight: '2.25rem' }],
+        '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
+        '5xl': ['3rem',    { lineHeight: '1.1' }],
+      },
+
+      // ── Keyframes & Animations ─────────────────────────────────────────────
       keyframes: {
         'accordion-down': {
           from: { height: '0' },
-          to: { height: 'var(--radix-accordion-content-height)' },
+          to:   { height: 'var(--radix-accordion-content-height)' },
         },
         'accordion-up': {
           from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: '0' },
+          to:   { height: '0' },
         },
         'fade-in': {
-          from: { opacity: '0', transform: 'translateY(8px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to:   { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(12px)' },
+          to:   { opacity: '1', transform: 'translateY(0)' },
         },
         'slide-in-right': {
-          from: { opacity: '0', transform: 'translateX(16px)' },
-          to: { opacity: '1', transform: 'translateX(0)' },
+          from: { opacity: '0', transform: 'translateX(12px)' },
+          to:   { opacity: '1', transform: 'translateX(0)' },
+        },
+        'slide-in-left': {
+          from: { opacity: '0', transform: 'translateX(-12px)' },
+          to:   { opacity: '1', transform: 'translateX(0)' },
         },
         shimmer: {
           from: { backgroundPosition: '-200px 0' },
-          to: { backgroundPosition: 'calc(200px + 100%) 0' },
+          to:   { backgroundPosition: 'calc(200px + 100%) 0' },
         },
-        pulse: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.5' },
+        'spin-slow': {
+          from: { transform: 'rotate(0deg)' },
+          to:   { transform: 'rotate(360deg)' },
         },
       },
       animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in': 'fade-in 0.3s ease-out',
-        'slide-in-right': 'slide-in-right 0.3s ease-out',
-        shimmer: 'shimmer 2s infinite',
-        pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'accordion-down':  'accordion-down 0.2s ease-out',
+        'accordion-up':    'accordion-up 0.2s ease-out',
+        'fade-in':         'fade-in 0.2s ease-out',
+        'fade-up':         'fade-up 0.3s ease-out',
+        'slide-in-right':  'slide-in-right 0.2s ease-out',
+        'slide-in-left':   'slide-in-left 0.2s ease-out',
+        shimmer:           'shimmer 1.8s ease-in-out infinite',
+        'spin-slow':       'spin-slow 2s linear infinite',
       },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+
+      // ── Transitions ────────────────────────────────────────────────────────
+      transitionDuration: {
+        DEFAULT: '150ms',
+        150: '150ms',
+        200: '200ms',
+        300: '300ms',
       },
-      boxShadow: {
-        // Subtle focus glow — used sparingly, much softer than before
-        glow:    '0 0 0 3px hsl(var(--primary) / 0.15)',
-        'glow-sm': '0 0 0 2px hsl(var(--primary) / 0.12)',
-        // Card elevations — very gentle, enterprise SaaS style
-        card:       '0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04)',
-        'card-hover': '0 2px 4px rgb(0 0 0 / 0.06), 0 6px 20px rgb(0 0 0 / 0.06)',
-        // Dropdown / popover
-        popover: '0 4px 6px -1px rgb(0 0 0 / 0.08), 0 12px 32px -4px rgb(0 0 0 / 0.08)',
-        // Input focus ring
-        'focus-ring': '0 0 0 3px hsl(var(--primary) / 0.15)',
+
+      // ── Z-index scale ──────────────────────────────────────────────────────
+      zIndex: {
+        dropdown: '1000',
+        sticky:   '1100',
+        overlay:  '1200',
+        modal:    '1300',
+        popover:  '1400',
+        toast:    '1500',
       },
     },
   },

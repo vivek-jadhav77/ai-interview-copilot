@@ -1,20 +1,37 @@
-import { motion } from 'framer-motion';
-
 export const LoadingScreen = () => (
   <div className="fixed inset-0 flex items-center justify-center bg-background z-50">
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center gap-4"
-    >
-      <div className="relative w-16 h-16">
-        <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
-        <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin" />
+    <div className="flex flex-col items-center gap-5">
+      {/* Spinner */}
+      <div className="relative w-10 h-10">
+        <div className="absolute inset-0 rounded-full border-2 border-border" />
+        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-600 animate-spin" />
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-2xl font-bold gradient-text">InterviewAI</span>
+
+      {/* Brand */}
+      <div className="flex items-center gap-2.5">
+        {/* Logo mark */}
+        <div className="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center flex-shrink-0">
+          <svg
+            className="w-3.5 h-3.5 text-white"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
+          </svg>
+        </div>
+        <span className="text-lg font-semibold text-foreground tracking-tight">
+          InterviewAI
+        </span>
       </div>
-      <p className="text-sm text-muted-foreground animate-pulse">Loading your workspace...</p>
-    </motion.div>
+
+      <p className="text-sm text-muted-foreground">Loading your workspace…</p>
+    </div>
   </div>
 );

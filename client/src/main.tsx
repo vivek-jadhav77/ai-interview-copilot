@@ -33,15 +33,17 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                   background: 'hsl(var(--card))',
                   color: 'hsl(var(--foreground))',
                   border: '1px solid hsl(var(--border))',
-                  borderRadius: '0.75rem',
+                  borderRadius: '8px',
                   fontSize: '0.875rem',
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: 'Inter, system-ui, sans-serif',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.10), 0 10px 20px -4px rgb(0 0 0 / 0.10)',
+                  padding: '12px 16px',
                 },
                 success: {
-                  iconTheme: { primary: '#22c55e', secondary: 'white' },
+                  iconTheme: { primary: '#16A34A', secondary: 'white' },
                 },
                 error: {
-                  iconTheme: { primary: '#ef4444', secondary: 'white' },
+                  iconTheme: { primary: '#DC2626', secondary: 'white' },
                 },
               }}
             />
