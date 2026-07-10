@@ -39,13 +39,39 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 
-// CORS
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+// CORS — supports multiple allowed origins via comma-separated CLIENT_URL env var
+// e.g. CLIENT_URL=https://ai-interview-copilot-sandy.vercel.app,http://localhost:5173
+const rawAllowedOrigins = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins: string[] = rawAllowedOrigins
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Always allow localhost in development so local dev never breaks
+if (process.env.NODE_ENV !== 'production') {
+  if (!allowedOrigins.includes('http://localhost:5173')) {
+    allowedOrigins.push('http://localhost:5173');
+  }
+}
+
+const corsOptions: Parameters<typeof cors>[0] = {
+  origin: (origin, callback) => {
+    // Allow server-to-server requests (no origin header) and whitelisted origins
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS: origin '${origin}' is not allowed`));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-}));
+  optionsSuccessStatus: 204, // Some legacy browsers choke on 204 for OPTIONS
+};
+
+app.use(cors(corsOptions));
+// Explicitly handle preflight OPTIONS for all routes
+app.options('*', cors(corsOptions));
 
 // Rate limiting
 const globalLimiter = rateLimit({
