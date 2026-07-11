@@ -7,7 +7,7 @@ import { interviewService } from '@/services/interview.service';
 import { formatDuration, cn, extractErrorMessage, getScoreColor } from '@/utils/helpers';
 import {
   Clock, Send, SkipForward, Mic, MicOff, Brain,
-  CheckCircle, AlertCircle, ChevronDown, ChevronUp, Lightbulb
+  CheckCircle, AlertCircle, Lightbulb
 } from 'lucide-react';
 import { Feedback } from '@/types/api.types';
 
@@ -23,12 +23,24 @@ interface SessionState {
   totalQuestionsPlanned: number;
 }
 
+/* ── Score bar color ──────────────────────────────────────────────── */
+const scoreBarColor = (val: number) =>
+  val >= 80 ? 'bg-green-500' :
+  val >= 60 ? 'bg-amber-500' :
+  val >= 40 ? 'bg-orange-500' :
+  'bg-red-500';
+
+const scoreTextColor = (val: number) =>
+  val >= 80 ? 'text-green-600' :
+  val >= 60 ? 'text-amber-600' :
+  val >= 40 ? 'text-orange-600' :
+  'text-red-600';
+
 export default function InterviewRoomPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // State from navigation (set by setup page)
   const locationState = location.state as {
     currentQuestion: CurrentQuestion;
     session: SessionState;
@@ -37,9 +49,7 @@ export default function InterviewRoomPage() {
   const [currentQuestion, setCurrentQuestion] = useState<CurrentQuestion | null>(
     locationState?.currentQuestion || null
   );
-  const [session, setSession] = useState<SessionState | null>(
-    locationState?.session || null
-  );
+  const [session, setSession] = useState<SessionState | null>(locationState?.session || null);
   const [answer, setAnswer] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
@@ -50,21 +60,20 @@ export default function InterviewRoomPage() {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [wordCount, setWordCount] = useState(0);
-  
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognitionRef = useRef<any>(null);
 
   // Overall interview timer
   useEffect(() => {
-    const interval = setInterval(() => setTimer(t => t + 1), 1000);
+    const interval = setInterval(() => setTimer((t) => t + 1), 1000);
     return () => clearInterval(interval);
   }, []);
 
   // Per-question timer
   useEffect(() => {
     setQuestionTimer(0);
-    const interval = setInterval(() => setQuestionTimer(t => t + 1), 1000);
+    const interval = setInterval(() => setQuestionTimer((t) => t + 1), 1000);
     return () => clearInterval(interval);
   }, [currentQuestion?._id]);
 
@@ -87,14 +96,11 @@ export default function InterviewRoomPage() {
       let interimTranscript = '';
       let finalTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        } else {
-          interimTranscript += event.results[i][0].transcript;
-        }
+        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+        else interimTranscript += event.results[i][0].transcript;
       }
       if (finalTranscript) {
-        setAnswer(prev => prev + (prev ? ' ' : '') + finalTranscript);
+        setAnswer((prev) => prev + (prev ? ' ' : '') + finalTranscript);
         setTranscript('');
       } else {
         setTranscript(interimTranscript);
@@ -112,16 +118,11 @@ export default function InterviewRoomPage() {
   }, [setupVoiceRecognition]);
 
   const toggleVoice = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-    } else {
-      recognitionRef.current?.start();
-      setIsListening(true);
-    }
+    if (isListening) { recognitionRef.current?.stop(); setIsListening(false); }
+    else { recognitionRef.current?.start(); setIsListening(true); }
   };
 
-  // Fetch interview if no state (page refresh case)
+  // Fetch interview if no state (page refresh)
   const { data: interviewData } = useQuery({
     queryKey: ['interview', id],
     queryFn: () => interviewService.getById(id!),
@@ -132,7 +133,7 @@ export default function InterviewRoomPage() {
     if (!locationState && interviewData) {
       const questions = interviewData.questions;
       const answers = interviewData.answers;
-      const nextUnanswered = questions.find(q => !answers.some(a => a.questionId === q._id));
+      const nextUnanswered = questions.find((q) => !answers.some((a) => a.questionId === q._id));
       if (nextUnanswered) {
         setCurrentQuestion({ _id: nextUnanswered._id, text: nextUnanswered.text, order: nextUnanswered.order });
       }
@@ -151,11 +152,7 @@ export default function InterviewRoomPage() {
 
     try {
       const result = await interviewService.submitAnswer(
-        id,
-        currentQuestion._id,
-        skip ? '' : answer,
-        transcript || undefined,
-        questionTimer
+        id, currentQuestion._id, skip ? '' : answer, transcript || undefined, questionTimer
       );
 
       setLastFeedback(result.feedback);
@@ -165,11 +162,10 @@ export default function InterviewRoomPage() {
 
       if (result.isComplete) {
         setIsComplete(true);
-        toast.success('🎉 Interview complete! Generating your report...');
+        toast.success('Interview complete! Generating your report…');
         setTimeout(() => navigate(`/interview/${id}/report`), 2500);
       } else if (result.nextQuestion) {
         setCurrentQuestion(result.nextQuestion);
-
       }
     } catch (error) {
       toast.error(extractErrorMessage(error));
@@ -185,24 +181,25 @@ export default function InterviewRoomPage() {
   };
 
   const progress = session
-    ? ((session.currentQuestionIndex) / session.totalQuestionsPlanned) * 100
+    ? (session.currentQuestionIndex / session.totalQuestionsPlanned) * 100
     : 0;
 
+  /* ── Complete state ─────────────────────────────────────────────── */
   if (isComplete) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
+          initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="text-center space-y-4"
         >
-          <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(16,185,129,0.15)]">
-            <CheckCircle className="w-10 h-10 text-emerald-500" />
+          <div className="w-16 h-16 rounded-full bg-green-50 border border-green-200 flex items-center justify-center mx-auto">
+            <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground">Interview Complete!</h2>
-          <p className="text-muted-foreground">Generating your personalized report...</p>
-          <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <div className="w-4 h-4 border-2 border-primary/40 border-t-primary rounded-full animate-spin" />
+          <h2 className="text-2xl font-bold text-slate-900">Interview Complete!</h2>
+          <p className="text-slate-500">Generating your personalized report…</p>
+          <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+            <div className="w-4 h-4 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
             Please wait
           </div>
         </motion.div>
@@ -211,86 +208,92 @@ export default function InterviewRoomPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="app-card p-4">
+    <div className="max-w-3xl mx-auto space-y-5">
+
+      {/* ── Session header bar ─────────────────────────────────────── */}
+      <div className="app-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Brain className="w-4 h-4 text-white" />
+            <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center">
+              <Brain className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="font-semibold text-sm">AI Interviewer</span>
+            <span className="font-semibold text-sm text-slate-900">AI Interviewer</span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4" />
-              <span className="font-mono">{formatDuration(timer)}</span>
+          <div className="flex items-center gap-4 text-sm text-slate-500">
+            <div className="flex items-center gap-1.5 font-mono text-xs bg-slate-100 px-2.5 py-1 rounded-md">
+              <Clock className="w-3.5 h-3.5" />
+              {formatDuration(timer)}
             </div>
-            <span className="font-medium">
+            <span className="text-xs font-medium text-slate-700">
               Q{(session?.currentQuestionIndex || 0) + 1}/{session?.totalQuestionsPlanned || '?'}
             </span>
           </div>
         </div>
+
         {/* Progress bar */}
-        <div className="h-1.5 bg-border rounded-full overflow-hidden">
+        <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-primary rounded-full"
+            className="h-full bg-blue-600 rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.5 }}
           />
         </div>
-      </motion.div>
+      </div>
 
-      {/* Feedback panel (after answer) */}
+      {/* ── Feedback panel ─────────────────────────────────────────── */}
       <AnimatePresence>
         {showFeedback && lastFeedback && (
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            className="app-card p-6 border-primary/20 bg-primary/5"
+            exit={{ opacity: 0, y: -12 }}
+            className="app-card p-6 border-blue-200 bg-blue-50"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-sm flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-primary" />
+              <h3 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-blue-600" />
                 AI Feedback
               </h3>
-              <span className={`text-2xl font-bold ${getScoreColor(lastFeedback.scores.overall)}`}>
+              <span className={`text-2xl font-bold tabular-nums ${scoreTextColor(lastFeedback.scores.overall)}`}>
                 {lastFeedback.scores.overall}%
               </span>
             </div>
 
             {/* Score bars */}
             <div className="grid grid-cols-2 gap-3 mb-4">
-              {Object.entries(lastFeedback.scores).filter(([k]) => k !== 'overall').map(([key, val]) => (
-                <div key={key}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-muted-foreground capitalize">{key}</span>
-                    <span className="font-medium text-foreground">{val}%</span>
+              {Object.entries(lastFeedback.scores)
+                .filter(([k]) => k !== 'overall')
+                .map(([key, val]) => (
+                  <div key={key}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-slate-500 capitalize">{key}</span>
+                      <span className="font-medium text-slate-700">{val}%</span>
+                    </div>
+                    <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${val}%` }}
+                        transition={{ duration: 0.5 }}
+                        className={`h-full rounded-full ${scoreBarColor(val as number)}`}
+                      />
+                    </div>
                   </div>
-                  <div className="h-1.5 bg-border rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${val}%` }}
-                      className={`h-full rounded-full ${val >= 80 ? 'bg-emerald-500' : val >= 60 ? 'bg-yellow-500' : val >= 40 ? 'bg-orange-500' : 'bg-red-500'}`}
-                    />
-                  </div>
-                </div>
-              ))}
+                ))
+              }
             </div>
 
-            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{lastFeedback.overallFeedback}</p>
+            <p className="text-sm text-slate-600 mb-4 leading-relaxed">{lastFeedback.overallFeedback}</p>
 
             {lastFeedback.missingPoints.length > 0 && (
-              <div className="mb-3">
-                <p className="text-xs font-medium text-orange-500 mb-1.5 flex items-center gap-1">
+              <div className="mb-4">
+                <p className="text-xs font-semibold text-amber-700 mb-1.5 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5" /> Missing Points
                 </p>
                 <ul className="space-y-1">
                   {lastFeedback.missingPoints.slice(0, 3).map((p, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                      <span className="text-orange-500 mt-0.5">•</span>{p}
+                    <li key={i} className="text-xs text-slate-600 flex items-start gap-1.5">
+                      <span className="text-amber-500 mt-0.5">•</span>{p}
                     </li>
                   ))}
                 </ul>
@@ -299,7 +302,7 @@ export default function InterviewRoomPage() {
 
             <button
               onClick={handleContinue}
-              className="btn-primary w-full justify-center mt-2"
+              className="btn-primary w-full justify-center"
             >
               Continue to Next Question →
             </button>
@@ -307,45 +310,49 @@ export default function InterviewRoomPage() {
         )}
       </AnimatePresence>
 
-      {/* Question */}
+      {/* ── Question + answer ──────────────────────────────────────── */}
       {!showFeedback && currentQuestion && (
         <motion.div
           key={currentQuestion._id}
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           className="space-y-4"
         >
           {/* Question card */}
           <div className="app-card p-6">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-md">
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
                 Question {currentQuestion.order + 1}
               </span>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-slate-400 font-mono">
                 <Clock className="w-3 h-3" />
                 {formatDuration(questionTimer)}
               </div>
             </div>
-            <p className="text-base leading-relaxed font-medium text-foreground">{currentQuestion.text}</p>
+            <p className="text-base leading-relaxed font-medium text-slate-900">
+              {currentQuestion.text}
+            </p>
           </div>
 
-          {/* Answer area */}
+          {/* Answer card */}
           <div className="app-card p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">Your Answer</label>
-              <div className="flex items-center gap-3">
+              <label className="text-sm font-semibold text-slate-900">Your Answer</label>
+              <div className="flex items-center gap-2">
                 {isListening && (
-                  <div className="flex items-center gap-1.5 text-xs text-red-500 animate-pulse">
-                    <div className="w-2 h-2 rounded-full bg-red-500" />
-                    Recording...
-                  </div>
+                  <span className="text-xs text-red-500 font-medium flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
+                    Recording
+                  </span>
                 )}
                 <button
                   type="button"
                   onClick={toggleVoice}
                   className={cn(
-                    'p-2 rounded-lg transition-all',
-                    isListening ? 'bg-red-50 text-red-500' : 'hover:bg-accent text-muted-foreground'
+                    'p-1.5 rounded-md transition-colors text-sm',
+                    isListening
+                      ? 'bg-red-50 text-red-500 border border-red-200'
+                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                   )}
                   title={isListening ? 'Stop recording' : 'Start voice input'}
                 >
@@ -358,7 +365,7 @@ export default function InterviewRoomPage() {
               ref={textareaRef}
               value={answer + transcript}
               onChange={(e) => setAnswer(e.target.value.slice(0, answer.length + 1))}
-              placeholder="Type your answer here... Be thorough and specific. Use examples from your experience."
+              placeholder="Type your answer here… Be thorough and use specific examples from your experience."
               className="answer-editor"
               disabled={isSubmitting}
               onInput={(e) => {
@@ -368,21 +375,19 @@ export default function InterviewRoomPage() {
             />
 
             {isListening && transcript && (
-              <p className="text-xs text-muted-foreground italic animate-pulse">
-                🎤 {transcript}
-              </p>
+              <p className="text-xs text-slate-400 italic">🎤 {transcript}</p>
             )}
 
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">
-                {wordCount} words · {answer.length} characters
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-xs text-slate-400">
+                {wordCount} word{wordCount !== 1 ? 's' : ''} · {answer.length} characters
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => handleSubmit(true)}
                   disabled={isSubmitting}
-                  className="btn-secondary flex items-center gap-1.5"
+                  className="btn-secondary"
                 >
                   <SkipForward className="w-4 h-4" />
                   Skip
@@ -391,14 +396,17 @@ export default function InterviewRoomPage() {
                   type="button"
                   onClick={() => handleSubmit(false)}
                   disabled={isSubmitting || !answer.trim()}
-                  className="btn-primary flex items-center gap-2"
+                  className="btn-primary"
                 >
                   {isSubmitting ? (
-                    <div className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
-                  {isSubmitting ? 'Evaluating...' : 'Submit Answer'}
+                  {isSubmitting ? 'Evaluating…' : 'Submit Answer'}
                 </button>
               </div>
             </div>

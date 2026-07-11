@@ -7,7 +7,10 @@ import { resumeService } from '@/services/resume.service';
 import { formatDate, extractErrorMessage, getScoreBadgeClass } from '@/utils/helpers';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
-import { FileText, Upload, Trash2, Star, Zap, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import {
+  FileText, Upload, Trash2, Zap,
+  ChevronDown, ChevronUp, ExternalLink, CheckCircle, AlertTriangle
+} from 'lucide-react';
 
 export default function ResumePage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -31,7 +34,7 @@ export default function ResumePage() {
     mutationFn: (id: string) => resumeService.analyze(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resumes'] });
-      toast.success('Resume analyzed by AI!');
+      toast.success('Resume analyzed!');
     },
     onError: (e) => toast.error(extractErrorMessage(e)),
   });
@@ -60,84 +63,108 @@ export default function ResumePage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl font-bold mb-1 text-foreground">Resume Manager</h1>
-        <p className="text-muted-foreground text-sm">Upload your resume to get AI-powered analysis and personalized interview questions</p>
-      </motion.div>
+
+      {/* Page header */}
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Resume Manager</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Upload your resume for AI analysis and personalized interview questions.
+        </p>
+      </div>
 
       {/* Upload dropzone */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
+        {...getRootProps()}
+        className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors duration-150 ${
+          isDragActive
+            ? 'border-blue-400 bg-blue-50'
+            : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-slate-50'
+        } ${uploadMutation.isPending ? 'pointer-events-none opacity-70' : ''}`}
       >
-        <div
-          {...getRootProps()}
-          className={`relative border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all duration-200 ${
-            isDragActive ? 'border-primary bg-primary/5 scale-[1.01]' : 'border-white/10 bg-[#161B22] hover:border-primary/40 hover:bg-white/5'
-          }`}
-        >
         <input {...getInputProps()} />
         {uploadMutation.isPending ? (
           <div className="flex flex-col items-center gap-3">
-            <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            <p className="text-sm font-medium">Uploading & parsing PDF...</p>
+            <div className="w-10 h-10 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+            <p className="text-sm font-medium text-slate-700">Uploading & parsing PDF…</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <Upload className="w-7 h-7 text-primary" />
+            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center">
+              <Upload className="w-5 h-5 text-slate-500" />
             </div>
             <div>
-              <p className="font-semibold text-foreground">Drop your resume here, or <span className="text-primary">browse</span></p>
-              <p className="text-sm text-muted-foreground mt-1">PDF files only · Max 10MB</p>
+              <p className="text-sm font-medium text-slate-900">
+                Drop your resume here, or{' '}
+                <span className="text-blue-600 underline underline-offset-2">browse</span>
+              </p>
+              <p className="text-xs text-slate-400 mt-1">PDF only · Max 10 MB</p>
             </div>
           </div>
         )}
-        </div>
-      </motion.div>
+      </div>
 
       {/* Resume list */}
-      {isLoading ? <TableSkeleton rows={2} /> : resumes.length === 0 ? (
-        <EmptyState icon={FileText} title="No resumes yet" description="Upload your first resume to get started with AI-powered interview preparation." />
+      {isLoading ? (
+        <TableSkeleton rows={2} />
+      ) : resumes.length === 0 ? (
+        <EmptyState
+          icon={FileText}
+          title="No resumes yet"
+          description="Upload your first resume to get started with personalized interview preparation."
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {resumes.map((resume, i) => (
             <motion.div
               key={resume._id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               className="app-card overflow-hidden"
             >
-              {/* Resume header */}
-              <div className="flex items-center gap-4 p-5">
-                <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center flex-shrink-0 border border-red-500/20">
-                  <FileText className="w-5 h-5 text-red-500" />
+              {/* Resume header row */}
+              <div className="flex items-center gap-4 p-4">
+                <div className="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center flex-shrink-0">
+                  <FileText className="w-4 h-4 text-red-500" />
                 </div>
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium text-sm truncate text-foreground">{resume.fileName}</p>
+                    <p className="font-medium text-sm text-slate-900 truncate">{resume.fileName}</p>
                     {resume.isPrimary && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">Primary</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                        Primary
+                      </span>
                     )}
                     {resume.isAnalyzed && resume.analysis && (
-                      <span className={`text-xs score-badge ${getScoreBadgeClass(resume.analysis.atsScore)}`}>
-                        ATS: {resume.analysis.atsScore}%
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        resume.analysis.atsScore >= 80 ? 'bg-green-50 text-green-700 border border-green-200' :
+                        resume.analysis.atsScore >= 60 ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                        'bg-red-50 text-red-700 border border-red-200'
+                      }`}>
+                        ATS {resume.analysis.atsScore}%
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{formatDate(resume.createdAt, 'relative')}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{formatDate(resume.createdAt, 'relative')}</p>
                 </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <a href={resume.cloudinaryUrl} target="_blank" rel="noopener noreferrer"
-                    className="p-2 rounded-lg hover:bg-white/5 transition-colors text-muted-foreground hover:text-foreground">
+
+                {/* Actions */}
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <a
+                    href={resume.cloudinaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                    title="Open PDF"
+                  >
                     <ExternalLink className="w-4 h-4" />
                   </a>
                   {!resume.isAnalyzed && (
                     <button
                       onClick={() => analyzeMutation.mutate(resume._id)}
                       disabled={analyzeMutation.isPending && analyzeMutation.variables === resume._id}
-                      className="p-2 rounded-lg hover:bg-white/5 transition-colors text-muted-foreground hover:text-primary"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
                       title="Analyze with AI"
                     >
                       <Zap className="w-4 h-4" />
@@ -145,15 +172,19 @@ export default function ResumePage() {
                   )}
                   <button
                     onClick={() => deleteMutation.mutate(resume._id)}
-                    className="p-2 rounded-lg hover:bg-red-500/10 transition-colors text-muted-foreground hover:text-red-500"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    title="Delete resume"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setExpandedId(expandedId === resume._id ? null : resume._id)}
-                    className="p-2 rounded-lg hover:bg-white/5 transition-colors text-muted-foreground"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                   >
-                    {expandedId === resume._id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    {expandedId === resume._id
+                      ? <ChevronUp className="w-4 h-4" />
+                      : <ChevronDown className="w-4 h-4" />
+                    }
                   </button>
                 </div>
               </div>
@@ -165,34 +196,44 @@ export default function ResumePage() {
                     initial={{ height: 0 }}
                     animate={{ height: 'auto' }}
                     exit={{ height: 0 }}
-                    className="overflow-hidden border-t border-white/10"
+                    className="overflow-hidden border-t border-gray-100"
                   >
-                    <div className="p-5 space-y-5">
-                      {/* ATS Score */}
+                    <div className="p-5 space-y-5 bg-slate-50">
+
+                      {/* ATS Score bar */}
                       <div>
-                        <div className="flex justify-between text-sm mb-2">
-                          <span className="font-medium text-foreground">ATS Score</span>
-                          <span className={`font-bold ${resume.analysis.atsScore >= 80 ? 'text-emerald-500' : resume.analysis.atsScore >= 60 ? 'text-yellow-500' : 'text-red-500'}`}>
-                            {resume.analysis.atsScore}%
-                          </span>
+                        <div className="flex justify-between text-sm mb-1.5">
+                          <span className="font-medium text-slate-700">ATS Score</span>
+                          <span className={`font-bold ${
+                            resume.analysis.atsScore >= 80 ? 'text-green-600' :
+                            resume.analysis.atsScore >= 60 ? 'text-amber-600' : 'text-red-600'
+                          }`}>{resume.analysis.atsScore}%</span>
                         </div>
-                        <div className="h-2 bg-border rounded-full overflow-hidden">
+                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${resume.analysis.atsScore}%` }}
-                            className={`h-full rounded-full ${resume.analysis.atsScore >= 80 ? 'bg-emerald-500' : resume.analysis.atsScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                            transition={{ duration: 0.6 }}
+                            className={`h-full rounded-full ${
+                              resume.analysis.atsScore >= 80 ? 'bg-green-500' :
+                              resume.analysis.atsScore >= 60 ? 'bg-amber-500' : 'bg-red-500'
+                            }`}
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground mt-2">{resume.analysis.overallFeedback}</p>
+                        <p className="text-xs text-slate-500 mt-2 leading-relaxed">{resume.analysis.overallFeedback}</p>
                       </div>
 
                       {/* Skills */}
                       {resume.parsedData.skills.length > 0 && (
                         <div>
-                          <p className="text-xs font-medium mb-2 text-muted-foreground uppercase tracking-wide">Detected Skills</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                            Detected Skills
+                          </p>
                           <div className="flex flex-wrap gap-1.5">
-                            {resume.parsedData.skills.slice(0, 20).map(s => (
-                              <span key={s} className="tag">{s}</span>
+                            {resume.parsedData.skills.slice(0, 20).map((s) => (
+                              <span key={s} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-gray-200">
+                                {s}
+                              </span>
                             ))}
                           </div>
                         </div>
@@ -201,11 +242,13 @@ export default function ResumePage() {
                       {/* Strengths */}
                       {resume.analysis.strengths.length > 0 && (
                         <div>
-                          <p className="text-xs font-medium mb-2 text-emerald-500 uppercase tracking-wide">Strengths</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-green-700 mb-2 flex items-center gap-1">
+                            <CheckCircle className="w-3.5 h-3.5" /> Strengths
+                          </p>
                           <ul className="space-y-1">
-                            {resume.analysis.strengths.map(s => (
-                              <li key={s} className="text-xs text-muted-foreground flex gap-1.5">
-                                <span className="text-emerald-500">✓</span><span className="text-foreground">{s}</span>
+                            {resume.analysis.strengths.map((s) => (
+                              <li key={s} className="text-xs text-slate-600 flex items-start gap-1.5">
+                                <span className="text-green-500 mt-0.5">✓</span>{s}
                               </li>
                             ))}
                           </ul>
@@ -215,11 +258,13 @@ export default function ResumePage() {
                       {/* Suggestions */}
                       {resume.analysis.suggestions.length > 0 && (
                         <div>
-                          <p className="text-xs font-medium mb-2 text-orange-500 uppercase tracking-wide">ATS Suggestions</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700 mb-2 flex items-center gap-1">
+                            <AlertTriangle className="w-3.5 h-3.5" /> ATS Suggestions
+                          </p>
                           <ul className="space-y-1">
-                            {resume.analysis.suggestions.map(s => (
-                              <li key={s} className="text-xs text-muted-foreground flex gap-1.5">
-                                <span className="text-orange-500">→</span><span className="text-foreground">{s}</span>
+                            {resume.analysis.suggestions.map((s) => (
+                              <li key={s} className="text-xs text-slate-600 flex items-start gap-1.5">
+                                <span className="text-amber-500 mt-0.5">→</span>{s}
                               </li>
                             ))}
                           </ul>
@@ -228,22 +273,25 @@ export default function ResumePage() {
                     </div>
                   </motion.div>
                 )}
+
                 {expandedId === resume._id && !resume.isAnalyzed && (
                   <motion.div
                     initial={{ height: 0 }}
                     animate={{ height: 'auto' }}
                     exit={{ height: 0 }}
-                    className="border-t border-white/10 p-5 text-center"
+                    className="overflow-hidden border-t border-gray-100"
                   >
-                    <p className="text-sm text-muted-foreground mb-3">This resume hasn't been analyzed yet.</p>
-                    <button
-                      onClick={() => analyzeMutation.mutate(resume._id)}
-                      disabled={analyzeMutation.isPending}
-                      className="btn-primary inline-flex"
-                    >
-                      <Zap className="w-4 h-4" />
-                      {analyzeMutation.isPending ? 'Analyzing...' : 'Analyze with AI'}
-                    </button>
+                    <div className="p-5 text-center bg-slate-50">
+                      <p className="text-sm text-slate-500 mb-3">This resume hasn't been analyzed yet.</p>
+                      <button
+                        onClick={() => analyzeMutation.mutate(resume._id)}
+                        disabled={analyzeMutation.isPending}
+                        className="btn-primary"
+                      >
+                        <Zap className="w-4 h-4" />
+                        {analyzeMutation.isPending ? 'Analyzing…' : 'Analyze with AI'}
+                      </button>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

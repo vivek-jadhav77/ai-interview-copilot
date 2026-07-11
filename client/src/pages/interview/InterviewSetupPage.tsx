@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -7,27 +7,45 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
 import {
-  INTERVIEW_TYPES, DIFFICULTY_OPTIONS, MODE_OPTIONS, COMPANY_PRESETS, QUESTION_COUNTS,
+  INTERVIEW_TYPES, DIFFICULTY_OPTIONS, MODE_OPTIONS, COMPANY_PRESETS,
 } from '@/constants/config';
 import { interviewService } from '@/services/interview.service';
 import { resumeService, jobService } from '@/services/resume.service';
 import { capitalizeFirst, cn, extractErrorMessage } from '@/utils/helpers';
-import { ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Zap, CheckCircle } from 'lucide-react';
 import { CompanyPreset, InterviewType, InterviewDifficulty, InterviewMode } from '@/types/api.types';
 
 const schema = z.object({
-  type: z.string().min(1, 'Select an interview type'),
-  difficulty: z.string().min(1),
-  mode: z.string().min(1),
-  companyPreset: z.string().default('generic'),
-  resumeId: z.string().optional(),
-  jobDescriptionId: z.string().optional(),
-  totalQuestions: z.number().int().min(3).max(20).default(8),
+  type:              z.string().min(1, 'Select an interview type'),
+  difficulty:        z.string().min(1),
+  mode:              z.string().min(1),
+  companyPreset:     z.string().default('generic'),
+  resumeId:          z.string().optional(),
+  jobDescriptionId:  z.string().optional(),
+  totalQuestions:    z.number().int().min(3).max(20).default(8),
 });
 
 type FormData = z.infer<typeof schema>;
 
 const STEPS = ['Interview Type', 'Difficulty & Mode', 'Company Style', 'Personalize'];
+
+/* ── Option card — used for type / company / mode selection ──────── */
+const OptionCard = ({
+  selected, onClick, children,
+}: { selected: boolean; onClick: () => void; children: React.ReactNode }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      'text-left p-4 rounded-xl border transition-colors duration-150 w-full',
+      selected
+        ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 ring-offset-0'
+        : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-slate-50'
+    )}
+  >
+    {children}
+  </button>
+);
 
 export default function InterviewSetupPage() {
   const [step, setStep] = useState(0);
@@ -39,35 +57,28 @@ export default function InterviewSetupPage() {
     defaultValues: { companyPreset: 'generic', totalQuestions: 8, mode: 'practice', difficulty: 'medium' },
   });
 
-  const selectedType = watch('type');
+  const selectedType       = watch('type');
   const selectedDifficulty = watch('difficulty');
-  const selectedMode = watch('mode');
-  const selectedCompany = watch('companyPreset');
-  const totalQuestions = watch('totalQuestions');
+  const selectedMode       = watch('mode');
+  const selectedCompany    = watch('companyPreset');
+  const totalQuestions     = watch('totalQuestions');
 
-  const { data: resumesData } = useQuery({
-    queryKey: ['resumes'],
-    queryFn: () => resumeService.getAll(),
-  });
-
-  const { data: jobsData } = useQuery({
-    queryKey: ['jobs'],
-    queryFn: () => jobService.getAll(),
-  });
+  const { data: resumesData } = useQuery({ queryKey: ['resumes'],  queryFn: () => resumeService.getAll() });
+  const { data: jobsData }    = useQuery({ queryKey: ['jobs'],     queryFn: () => jobService.getAll() });
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     try {
       const result = await interviewService.create({
-        type: data.type as InterviewType,
-        difficulty: data.difficulty as InterviewDifficulty,
-        mode: data.mode as InterviewMode,
-        companyPreset: data.companyPreset as CompanyPreset,
-        resumeId: data.resumeId,
+        type:             data.type as InterviewType,
+        difficulty:       data.difficulty as InterviewDifficulty,
+        mode:             data.mode as InterviewMode,
+        companyPreset:    data.companyPreset as CompanyPreset,
+        resumeId:         data.resumeId,
         jobDescriptionId: data.jobDescriptionId,
-        totalQuestions: data.totalQuestions,
+        totalQuestions:   data.totalQuestions,
       });
-      toast.success('Interview started! Good luck! 🎯');
+      toast.success('Interview started! Good luck!');
       navigate(`/interview/${result.interview._id}/room`, {
         state: { currentQuestion: result.currentQuestion, session: result.session },
       });
@@ -84,227 +95,185 @@ export default function InterviewSetupPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-        <h1 className="text-2xl font-bold mb-1 text-foreground">Set Up Your Interview</h1>
-        <p className="text-muted-foreground text-sm">Personalize your AI interview session in a few steps</p>
-      </motion.div>
+    <div className="max-w-2xl mx-auto">
 
-      {/* Progress */}
-      <div className="flex gap-2 mb-8">
-        {STEPS.map((s, i) => (
-          <div key={s} className="flex-1 flex flex-col gap-1.5">
-            <div className={cn(
-              'h-1.5 rounded-full transition-all duration-300',
-              i <= step ? 'bg-primary' : 'bg-border'
-            )} />
-            <span className={cn('text-xs', i === step ? 'text-primary font-medium' : 'text-muted-foreground')}>{s}</span>
-          </div>
-        ))}
+      {/* Page header */}
+      <div className="mb-7">
+        <h1 className="text-xl font-bold text-slate-900 mb-1">Set Up Your Interview</h1>
+        <p className="text-sm text-slate-500">Configure your AI practice session in a few steps.</p>
+      </div>
+
+      {/* Step progress */}
+      <div className="mb-8">
+        <div className="flex gap-2 mb-2">
+          {STEPS.map((s, i) => (
+            <div
+              key={s}
+              className={cn(
+                'h-1 flex-1 rounded-full transition-colors duration-300',
+                i <= step ? 'bg-blue-600' : 'bg-gray-200'
+              )}
+            />
+          ))}
+        </div>
+        <div className="flex justify-between">
+          {STEPS.map((s, i) => (
+            <span key={s} className={cn(
+              'text-xs transition-colors',
+              i === step ? 'text-blue-600 font-semibold' : 'text-slate-400'
+            )}>
+              {s}
+            </span>
+          ))}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <AnimatePresence mode="wait">
-          {/* Step 0: Interview Type */}
+
+          {/* Step 0 — Interview Type */}
           {step === 0 && (
-            <motion.div
-              key="step0"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              className="space-y-3"
-            >
-              <h2 className="font-semibold text-lg mb-4 text-foreground">What type of interview?</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <motion.div key="s0" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="space-y-3">
+              <h2 className="text-base font-semibold text-slate-900 mb-3">What type of interview?</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {INTERVIEW_TYPES.map((type) => (
-                  <button
-                    key={type.value}
-                    type="button"
-                    onClick={() => setValue('type', type.value)}
-                    className={cn(
-                      'flex items-start gap-3 p-4 rounded-xl border text-left transition-all',
-                      selectedType === type.value
-                        ? 'border-primary bg-primary/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-primary/50'
-                        : 'border-white/10 bg-[#161B22] hover:border-white/20 hover:bg-white/5'
-                    )}
-                  >
-                    <span className="text-2xl flex-shrink-0">{type.icon}</span>
-                    <div>
-                      <p className="font-medium text-sm text-foreground">{type.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{type.description}</p>
+                  <OptionCard key={type.value} selected={selectedType === type.value} onClick={() => setValue('type', type.value)}>
+                    <div className="flex items-start gap-3">
+                      <span className="text-xl flex-shrink-0">{type.icon}</span>
+                      <div>
+                        <p className="font-medium text-sm text-slate-900">{type.label}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{type.description}</p>
+                      </div>
                     </div>
-                  </button>
+                  </OptionCard>
                 ))}
               </div>
-              {errors.type && <p className="text-xs text-red-400">{errors.type.message}</p>}
+              {errors.type && <p className="text-xs text-red-500">{errors.type.message}</p>}
             </motion.div>
           )}
 
-          {/* Step 1: Difficulty & Mode */}
+          {/* Step 1 — Difficulty & Mode */}
           {step === 1 && (
-            <motion.div
-              key="step1"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              className="space-y-6"
-            >
+            <motion.div key="s1" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="space-y-6">
               <div>
-                <h2 className="font-semibold text-lg mb-4 text-foreground">Difficulty Level</h2>
-                <div className="grid grid-cols-3 gap-3">
+                <h2 className="text-base font-semibold text-slate-900 mb-3">Difficulty Level</h2>
+                <div className="grid grid-cols-3 gap-2.5">
                   {DIFFICULTY_OPTIONS.map((d) => (
-                    <button
-                      key={d.value}
-                      type="button"
-                      onClick={() => setValue('difficulty', d.value)}
-                      className={cn(
-                        'p-4 rounded-xl border text-center transition-all font-medium',
-                        selectedDifficulty === d.value
-                          ? 'border-primary bg-primary/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-primary/50'
-                          : 'border-white/10 bg-[#161B22] hover:border-white/20'
-                      )}
-                    >
-                      <span className={cn('text-lg font-bold block mb-1', d.color)}>{d.label}</span>
-                    </button>
+                    <OptionCard key={d.value} selected={selectedDifficulty === d.value} onClick={() => setValue('difficulty', d.value)}>
+                      <p className={cn('text-base font-bold text-center', d.color)}>{d.label}</p>
+                    </OptionCard>
                   ))}
                 </div>
               </div>
+
               <div>
-                <h2 className="font-semibold text-lg mb-4 text-foreground">Interview Mode</h2>
-                <div className="space-y-3">
+                <h2 className="text-base font-semibold text-slate-900 mb-3">Interview Mode</h2>
+                <div className="space-y-2.5">
                   {MODE_OPTIONS.map((m) => (
-                    <button
-                      key={m.value}
-                      type="button"
-                      onClick={() => setValue('mode', m.value)}
-                      className={cn(
-                        'w-full flex items-center gap-4 p-4 rounded-xl border text-left transition-all',
-                        selectedMode === m.value
-                          ? 'border-primary bg-primary/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-primary/50'
-                          : 'border-white/10 bg-[#161B22] hover:border-white/20'
-                      )}
-                    >
-                      <span className="text-2xl">{m.icon}</span>
-                      <div>
-                        <p className="font-medium text-sm text-foreground">{m.label}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{m.description}</p>
+                    <OptionCard key={m.value} selected={selectedMode === m.value} onClick={() => setValue('mode', m.value)}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">{m.icon}</span>
+                        <div>
+                          <p className="font-medium text-sm text-slate-900">{m.label}</p>
+                          <p className="text-xs text-slate-500 mt-0.5">{m.description}</p>
+                        </div>
                       </div>
-                    </button>
+                    </OptionCard>
                   ))}
                 </div>
               </div>
+
               <div>
-                <h2 className="font-semibold text-lg mb-4 text-foreground">Number of Questions: <span className="text-primary">{totalQuestions}</span></h2>
-                <input type="range" min={3} max={20} step={1} value={totalQuestions}
+                <h2 className="text-base font-semibold text-slate-900 mb-1">
+                  Number of Questions: <span className="text-blue-600">{totalQuestions}</span>
+                </h2>
+                <input
+                  type="range" min={3} max={20} step={1} value={totalQuestions}
                   onChange={(e) => setValue('totalQuestions', parseInt(e.target.value))}
-                  className="w-full accent-primary"
+                  className="w-full accent-blue-600 mt-2"
                 />
-                <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                <div className="flex justify-between text-xs text-slate-400 mt-1">
                   <span>3 questions</span><span>20 questions</span>
                 </div>
               </div>
             </motion.div>
           )}
 
-          {/* Step 2: Company Preset */}
+          {/* Step 2 — Company Style */}
           {step === 2 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-            >
-              <h2 className="font-semibold text-lg mb-4 text-foreground">Interview Style</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <motion.div key="s2" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
+              <h2 className="text-base font-semibold text-slate-900 mb-3">Interview Style</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {COMPANY_PRESETS.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    onClick={() => setValue('companyPreset', c.value)}
-                    className={cn(
-                      'flex items-start gap-3 p-4 rounded-xl border text-left transition-all',
-                      selectedCompany === c.value
-                        ? 'border-primary bg-primary/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-primary/50'
-                        : 'border-white/10 bg-[#161B22] hover:border-white/20'
-                    )}
-                  >
-                    <span className="text-2xl">{c.logo}</span>
-                    <div>
-                      <p className="font-medium text-sm text-foreground">{c.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>
+                  <OptionCard key={c.value} selected={selectedCompany === c.value} onClick={() => setValue('companyPreset', c.value)}>
+                    <div className="flex items-start gap-3">
+                      <span className="text-xl flex-shrink-0">{c.logo}</span>
+                      <div>
+                        <p className="font-medium text-sm text-slate-900">{c.label}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{c.description}</p>
+                      </div>
                     </div>
-                  </button>
+                  </OptionCard>
                 ))}
               </div>
             </motion.div>
           )}
 
-          {/* Step 3: Personalize */}
+          {/* Step 3 — Personalize */}
           {step === 3 && (
-            <motion.div
-              key="step3"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              className="space-y-6"
-            >
+            <motion.div key="s3" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="space-y-6">
+
+              {/* Resume */}
               <div>
-                <h2 className="font-semibold text-lg mb-2 text-foreground">Select Resume (Optional)</h2>
-                <p className="text-sm text-muted-foreground mb-4">Questions will be personalized to your skills and experience</p>
+                <h2 className="text-base font-semibold text-slate-900 mb-1">Select Resume <span className="text-slate-400 font-normal text-sm">(optional)</span></h2>
+                <p className="text-xs text-slate-500 mb-3">Questions will be tailored to your skills and experience.</p>
                 {(resumesData?.resumes || []).length === 0 ? (
-                  <div className="app-card p-6 text-center">
-                    <p className="text-sm text-muted-foreground">No resumes uploaded yet.</p>
-                    <button type="button" onClick={() => navigate('/resume')} className="text-primary text-sm hover:underline mt-1">
+                  <div className="app-card p-5 text-center">
+                    <p className="text-sm text-slate-500">No resumes uploaded yet.</p>
+                    <button type="button" onClick={() => navigate('/resume')} className="text-blue-600 text-sm hover:underline mt-1">
                       Upload a resume first →
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <label className="flex items-center gap-2 p-3 rounded-xl border border-white/10 app-card cursor-pointer hover:border-primary/40 transition-colors">
-                      <input type="radio" value="" {...register('resumeId')} className="accent-primary" />
-                      <span className="text-sm text-foreground">No resume (generic questions)</span>
-                    </label>
-                    {resumesData?.resumes.map((r) => (
-                      <label key={r._id} className="flex items-center gap-2 p-3 rounded-xl border border-white/10 app-card cursor-pointer hover:border-primary/40 transition-colors">
-                        <input type="radio" value={r._id} {...register('resumeId')} className="accent-primary" />
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{r.fileName}</p>
-                          {r.isAnalyzed && (
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              {r.parsedData.skills.slice(0, 4).join(', ')}...
+                    {[{ _id: '', fileName: 'No resume (generic questions)', isAnalyzed: false, isPrimary: false, parsedData: { skills: [] } },
+                      ...(resumesData?.resumes || [])].map((r) => (
+                      <label key={r._id || 'none'} className="flex items-start gap-3 p-3 rounded-lg border border-gray-200 bg-white cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-colors">
+                        <input type="radio" value={r._id} {...register('resumeId')} className="accent-blue-600 mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900">{r.fileName}</p>
+                          {r.isAnalyzed && r.parsedData.skills.length > 0 && (
+                            <p className="text-xs text-slate-500 mt-0.5 truncate">
+                              {r.parsedData.skills.slice(0, 4).join(', ')}…
                             </p>
                           )}
                         </div>
-                        {r.isPrimary && <span className="ml-auto text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full font-medium">Primary</span>}
+                        {r.isPrimary && <span className="ml-auto text-xs text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full font-medium flex-shrink-0">Primary</span>}
                       </label>
                     ))}
                   </div>
                 )}
               </div>
 
+              {/* Job description */}
               <div>
-                <h2 className="font-semibold text-lg mb-2 text-foreground">Select Job Description (Optional)</h2>
-                <p className="text-sm text-muted-foreground mb-4">Tailors questions to the specific role you're applying for</p>
+                <h2 className="text-base font-semibold text-slate-900 mb-1">Select Job Description <span className="text-slate-400 font-normal text-sm">(optional)</span></h2>
+                <p className="text-xs text-slate-500 mb-3">Tailors questions to the specific role you're applying for.</p>
                 {(jobsData?.jobs || []).length === 0 ? (
-                  <div className="app-card p-6 text-center">
-                    <p className="text-sm text-muted-foreground">No job descriptions saved yet.</p>
-                    <button type="button" onClick={() => navigate('/jobs')} className="text-primary text-sm hover:underline mt-1">
+                  <div className="app-card p-5 text-center">
+                    <p className="text-sm text-slate-500">No job descriptions saved yet.</p>
+                    <button type="button" onClick={() => navigate('/jobs')} className="text-blue-600 text-sm hover:underline mt-1">
                       Add a job description →
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <label className="flex items-center gap-2 p-3 rounded-xl border border-white/10 app-card cursor-pointer hover:border-primary/40 transition-colors">
-                      <input type="radio" value="" {...register('jobDescriptionId')} className="accent-primary" />
-                      <span className="text-sm text-foreground">No job description</span>
-                    </label>
-                    {jobsData?.jobs.map((j) => (
-                      <label key={j._id} className="flex items-center gap-2 p-3 rounded-xl border border-white/10 app-card cursor-pointer hover:border-primary/40 transition-colors">
-                        <input type="radio" value={j._id} {...register('jobDescriptionId')} className="accent-primary" />
+                    {[{ _id: '', title: 'No job description', company: '' }, ...(jobsData?.jobs || [])].map((j) => (
+                      <label key={j._id || 'none'} className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 bg-white cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-colors">
+                        <input type="radio" value={j._id} {...register('jobDescriptionId')} className="accent-blue-600" />
                         <div>
-                          <p className="text-sm font-medium text-foreground">{j.title}</p>
-                          {j.company && <p className="text-xs text-muted-foreground mt-0.5">{j.company}</p>}
+                          <p className="text-sm font-medium text-slate-900">{j.title}</p>
+                          {j.company && <p className="text-xs text-slate-500">{j.company}</p>}
                         </div>
                       </label>
                     ))}
@@ -313,22 +282,24 @@ export default function InterviewSetupPage() {
               </div>
 
               {/* Summary */}
-              <div className="rounded-xl p-5 border border-primary/20 bg-primary/5">
+              <div className="rounded-xl p-4 border border-gray-200 bg-slate-50">
                 <div className="flex items-center gap-2 mb-3">
-                  <Zap className="w-4 h-4 text-primary" />
-                  <span className="font-semibold text-sm text-foreground">Interview Summary</span>
+                  <CheckCircle className="w-4 h-4 text-blue-600" />
+                  <span className="font-semibold text-sm text-slate-900">Interview Summary</span>
                 </div>
                 <div className="grid grid-cols-2 gap-y-2 text-sm">
-                  <span className="text-muted-foreground">Type:</span>
-                  <span className="font-medium text-foreground">{capitalizeFirst(selectedType || '—')}</span>
-                  <span className="text-muted-foreground">Difficulty:</span>
-                  <span className="font-medium text-foreground">{capitalizeFirst(selectedDifficulty || '—')}</span>
-                  <span className="text-muted-foreground">Mode:</span>
-                  <span className="font-medium text-foreground">{capitalizeFirst(selectedMode || '—')}</span>
-                  <span className="text-muted-foreground">Style:</span>
-                  <span className="font-medium text-foreground">{capitalizeFirst(selectedCompany || 'Generic')}</span>
-                  <span className="text-muted-foreground">Questions:</span>
-                  <span className="font-medium text-foreground">{totalQuestions}</span>
+                  {[
+                    ['Type',        capitalizeFirst(selectedType || '—')],
+                    ['Difficulty',  capitalizeFirst(selectedDifficulty || '—')],
+                    ['Mode',        capitalizeFirst(selectedMode || '—')],
+                    ['Style',       capitalizeFirst(selectedCompany || 'Generic')],
+                    ['Questions',   totalQuestions],
+                  ].map(([k, v]) => (
+                    <>
+                      <span key={`k-${k}`} className="text-slate-500">{k}:</span>
+                      <span key={`v-${k}`} className="font-medium text-slate-900">{v}</span>
+                    </>
+                  ))}
                 </div>
               </div>
             </motion.div>
@@ -336,10 +307,10 @@ export default function InterviewSetupPage() {
         </AnimatePresence>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between mt-8">
+        <div className="flex items-center justify-between mt-8 pt-5 border-t border-gray-200">
           <button
             type="button"
-            onClick={() => setStep(s => Math.max(0, s - 1))}
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
             disabled={step === 0}
             className="btn-secondary flex items-center gap-2"
           >
@@ -350,22 +321,21 @@ export default function InterviewSetupPage() {
           {step < STEPS.length - 1 ? (
             <button
               type="button"
-              onClick={() => { if (canProceed()) setStep(s => s + 1); else toast.error('Please complete this step first'); }}
-              className="btn-primary flex items-center gap-2"
+              onClick={() => { if (canProceed()) setStep((s) => s + 1); else toast.error('Please complete this step first.'); }}
+              className="btn-primary"
             >
               Continue
               <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="btn-primary flex items-center gap-2"
-            >
+            <button type="submit" disabled={isSubmitting} className="btn-primary">
               {isSubmitting ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
-                  Starting interview...
+                  <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Starting…
                 </>
               ) : (
                 <>
