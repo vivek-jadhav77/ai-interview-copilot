@@ -194,7 +194,7 @@ export default function SignupPage() {
           <div className="w-full h-px bg-border" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-background px-3 text-xs text-muted-foreground">
+          <span className="bg-white px-3 text-xs text-muted-foreground">
             Already have an account?
           </span>
         </div>

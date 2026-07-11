@@ -1,5 +1,5 @@
 export const LoadingScreen = () => (
-  <div className="fixed inset-0 flex items-center justify-center bg-background z-50">
+  <div className="fixed inset-0 flex items-center justify-center bg-white z-50">
     <div className="flex flex-col items-center gap-5">
       {/* Spinner */}
       <div className="relative w-10 h-10">
