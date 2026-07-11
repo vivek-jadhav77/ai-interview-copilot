@@ -80,7 +80,10 @@ export default function InterviewSetupPage() {
       });
       toast.success('Interview started! Good luck!');
       navigate(`/interview/${result.interview._id}/room`, {
-        state: { currentQuestion: result.currentQuestion, session: result.session },
+        state: { 
+          currentQuestion: result.currentQuestion, 
+          progress: { current: result.session.currentQuestionIndex, total: result.session.totalQuestionsPlanned }
+        },
       });
     } catch (error) {
       toast.error(extractErrorMessage(error));

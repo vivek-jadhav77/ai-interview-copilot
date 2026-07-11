@@ -17,11 +17,7 @@ interface CurrentQuestion {
   order: number;
 }
 
-interface SessionState {
-  _id: string;
-  currentQuestionIndex: number;
-  totalQuestionsPlanned: number;
-}
+
 
 /* ── Score bar color ──────────────────────────────────────────────── */
 const scoreBarColor = (val: number) =>
@@ -43,13 +39,15 @@ export default function InterviewRoomPage() {
 
   const locationState = location.state as {
     currentQuestion: CurrentQuestion;
-    session: SessionState;
+    progress: { current: number; total: number };
   } | null;
 
   const [currentQuestion, setCurrentQuestion] = useState<CurrentQuestion | null>(
     locationState?.currentQuestion || null
   );
-  const [session, setSession] = useState<SessionState | null>(locationState?.session || null);
+  const [progress, setProgress] = useState<{ current: number; total: number } | null>(
+    locationState?.progress || null
+  );
   const [answer, setAnswer] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
@@ -137,7 +135,9 @@ export default function InterviewRoomPage() {
       if (nextUnanswered) {
         setCurrentQuestion({ _id: nextUnanswered._id, text: nextUnanswered.text, order: nextUnanswered.order });
       }
-      if (interviewData.session) setSession(interviewData.session as SessionState);
+      if (interviewData.interview) {
+        setProgress({ current: answers.length, total: interviewData.interview.totalQuestions });
+      }
     }
   }, [interviewData, locationState]);
 
@@ -167,7 +167,7 @@ export default function InterviewRoomPage() {
         setTimeout(() => navigate(`/interview/${id}/report`), 2500);
       } else if (result.nextQuestion) {
         setCurrentQuestion(result.nextQuestion);
-        if (result.session) setSession(result.session as SessionState);
+        if (result.progress) setProgress(result.progress);
       }
     } catch (error) {
       toast.error(extractErrorMessage(error));
@@ -182,8 +182,8 @@ export default function InterviewRoomPage() {
     if (textareaRef.current) textareaRef.current.focus();
   };
 
-  const progress = session
-    ? (session.currentQuestionIndex / session.totalQuestionsPlanned) * 100
+  const progressPercent = progress && progress.total > 0
+    ? (progress.current / progress.total) * 100
     : 0;
 
   /* ── Complete state ─────────────────────────────────────────────── */
@@ -227,7 +227,7 @@ export default function InterviewRoomPage() {
               {formatDuration(timer)}
             </div>
             <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">
-              Q{(session?.currentQuestionIndex || 0) + 1}/{session?.totalQuestionsPlanned || '?'}
+              Q{(progress?.current || 0) + 1}/{progress?.total || '?'}
             </span>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function InterviewRoomPage() {
           <motion.div
             className="h-full bg-blue-600 rounded-full"
             initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
+            animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.5 }}
           />
         </div>
