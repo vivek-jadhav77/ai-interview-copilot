@@ -28,8 +28,8 @@ export const EmptyState = ({
       <Icon className="w-7 h-7 text-muted-foreground" />
     </div>
 
-    <h3 className="text-base font-semibold text-foreground mb-1.5">{title}</h3>
-    <p className="text-sm text-muted-foreground max-w-xs mb-6 leading-relaxed">
+    <h3 className="text-base font-semibold text-slate-900 mb-1.5">{title}</h3>
+    <p className="text-sm text-slate-500 max-w-xs mb-6 leading-relaxed">
       {description}
     </p>
 
@@ -63,8 +63,8 @@ export const ErrorState = ({
       <AlertCircle className="w-6 h-6 text-red-500 dark:text-red-400" />
     </div>
 
-    <h3 className="text-base font-semibold text-foreground mb-1.5">{title}</h3>
-    <p className="text-sm text-muted-foreground mb-6 max-w-xs leading-relaxed">
+    <h3 className="text-base font-semibold text-slate-900 mb-1.5">{title}</h3>
+    <p className="text-sm text-slate-500 mb-6 max-w-xs leading-relaxed">
       {description}
     </p>
 

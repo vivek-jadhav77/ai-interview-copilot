@@ -56,8 +56,15 @@ if (process.env.NODE_ENV !== 'production') {
 
 const corsOptions: Parameters<typeof cors>[0] = {
   origin: (origin, callback) => {
-    // Allow server-to-server requests (no origin header) and whitelisted origins
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin) return callback(null, true);
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    
+    // In development, allow any localhost or 127.0.0.1 origin
+    if (process.env.NODE_ENV !== 'production' && /https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    if (allowedOrigins.some(o => o.replace(/\/$/, '') === normalizedOrigin)) {
       callback(null, true);
     } else {
       callback(new Error(`CORS: origin '${origin}' is not allowed`));

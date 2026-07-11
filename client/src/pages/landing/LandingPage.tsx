@@ -538,24 +538,24 @@ export default function LandingPage() {
       {/* ── CTA ───────────────────────────────────────────────────── */}
       <section className="py-24 px-5 sm:px-8">
         <div className="max-w-2xl mx-auto">
-          <div className="lp-cta-box px-8 py-16 text-center">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mx-auto mb-6">
-              <Zap className="w-5 h-5 text-white" aria-hidden />
+          <div className="bg-blue-50 border border-blue-100 rounded-2xl px-8 py-16 text-center">
+            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-6 shadow-sm border border-blue-200">
+              <Zap className="w-6 h-6 text-blue-600" aria-hidden />
             </div>
-            <h2 className="text-3xl font-bold text-white tracking-tight mb-3">
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-3">
               Ready to start?
             </h2>
-            <p className="text-slate-400 mb-8 leading-relaxed">
+            <p className="text-slate-600 mb-8 leading-relaxed max-w-md mx-auto">
               Join thousands of engineers preparing for their next role with AI.
             </p>
             <button
               onClick={() => navigate('/signup')}
-              className="inline-flex items-center gap-2 h-10 px-6 rounded-lg bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm"
             >
               Create free account
               <ArrowRight className="w-4 h-4" aria-hidden />
             </button>
-            <p className="mt-4 text-xs text-slate-600">No credit card required</p>
+            <p className="mt-4 text-xs font-medium text-slate-500">No credit card required</p>
           </div>
         </div>
       </section>

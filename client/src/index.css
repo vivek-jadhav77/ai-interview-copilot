@@ -368,9 +368,8 @@
   /* ── EMPTY STATE ────────────────────────────────────────────────── */
   .empty-state-icon {
     @apply w-12 h-12 rounded-xl bg-slate-100 text-slate-400
-           flex items-center justify-center mb-4;
+           flex items-center justify-center mb-4 border border-slate-200 shadow-sm;
   }
-  .dark .empty-state-icon { @apply bg-slate-800 text-slate-500; }
 }
 
 /* ============================================================================
@@ -608,11 +607,7 @@
 .lp-faq-item[open] { border-color: #2563EB; }
 .lp-faq-item summary::-webkit-details-marker { display: none; }
 
-/* ── CTA section ────────────────────────────────────────────────── */
-.lp-cta-box {
-  background: #0F172A;
-  border-radius: 16px;
-}
+
 
 /* ── Footer ─────────────────────────────────────────────────────── */
 .lp-footer { border-top: 1px solid #E5E7EB; }
