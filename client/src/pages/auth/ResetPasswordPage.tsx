@@ -1,24 +1,68 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { Zap, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { authService } from '@/services/auth.service';
 import { extractErrorMessage } from '@/utils/helpers';
 import toast from 'react-hot-toast';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 
-const schema = z.object({
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string(),
-}).refine(data => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-});
+const schema = z
+  .object({
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });
 
 type FormData = z.infer<typeof schema>;
 
+/* ── Invalid token state ────────────────────────────────────────── */
+const InvalidToken = () => (
+  <AuthLayout title="Invalid link" subtitle="This reset link is invalid or has expired.">
+    <div className="text-center py-4">
+      <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-950 flex items-center justify-center mx-auto mb-4">
+        <AlertCircle className="w-6 h-6 text-red-500 dark:text-red-400" aria-hidden />
+      </div>
+      <p className="text-sm text-muted-foreground mb-6">
+        Please request a new password reset link.
+      </p>
+      <Link
+        to="/forgot-password"
+        className="btn-primary inline-flex"
+      >
+        Request New Link
+      </Link>
+    </div>
+  </AuthLayout>
+);
+
+/* ── Success state ──────────────────────────────────────────────── */
+const SuccessState = () => (
+  <AuthLayout title="Password updated" subtitle="Your password has been changed successfully.">
+    <div className="text-center py-4">
+      <div className="w-12 h-12 rounded-xl bg-green-50 dark:bg-green-950 flex items-center justify-center mx-auto mb-4">
+        <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" aria-hidden />
+      </div>
+      <p className="text-sm text-muted-foreground mb-6">
+        Redirecting you to sign in…
+      </p>
+      <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+        Redirecting…
+      </div>
+    </div>
+  </AuthLayout>
+);
+
+/* ── Main component ─────────────────────────────────────────────── */
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -28,9 +72,11 @@ export default function ResetPasswordPage() {
 
   const token = searchParams.get('token');
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
-    resolver: zodResolver(schema),
-  });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data: FormData) => {
     if (!token) {
@@ -47,144 +93,110 @@ export default function ResetPasswordPage() {
     }
   };
 
-  if (!token) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-          <div className="glass rounded-2xl p-8 border border-border shadow-card-hover text-center">
-            <div className="w-16 h-16 rounded-2xl bg-destructive/10 flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">⚠️</span>
-            </div>
-            <h1 className="text-xl font-bold mb-2">Invalid Reset Link</h1>
-            <p className="text-muted-foreground text-sm mb-6">
-              This password reset link is invalid or has expired. Please request a new one.
-            </p>
-            <Link
-              to="/forgot-password"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90"
-            >
-              Request New Link
-            </Link>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
-
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
-          <div className="glass rounded-2xl p-8 border border-border shadow-card-hover text-center">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-green-500" />
-            </div>
-            <h1 className="text-xl font-bold mb-2">Password Reset!</h1>
-            <p className="text-muted-foreground text-sm mb-6">
-              Your password has been changed successfully. Redirecting you to login...
-            </p>
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <div className="w-4 h-4 border-2 border-primary/40 border-t-primary rounded-full animate-spin" />
-              Redirecting...
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
+  if (!token) return <InvalidToken />;
+  if (success) return <SuccessState />;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      {/* Clean background */}
+    <AuthLayout
+      title="Set new password"
+      subtitle="Choose a strong password for your account"
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-md relative"
-      >
-        <div className="glass rounded-2xl p-8 border border-border shadow-card-hover">
-          {/* Logo */}
-          <div className="flex justify-center mb-8">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-bold text-xl gradient-text">InterviewAI</span>
-            </Link>
-          </div>
-
-          <h1 className="text-2xl font-bold text-center mb-1">Set New Password</h1>
-          <p className="text-muted-foreground text-sm text-center mb-8">Choose a strong password for your account</p>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* New Password */}
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium">New Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="At least 8 characters"
-                  autoComplete="new-password"
-                  {...register('password')}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-white text-sm placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(p => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-            </div>
-
-            {/* Confirm Password */}
-            <div className="space-y-1.5">
-              <label htmlFor="confirmPassword" className="text-sm font-medium">Confirm Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input
-                  id="confirmPassword"
-                  type={showConfirm ? 'text' : 'password'}
-                  placeholder="Repeat your password"
-                  autoComplete="new-password"
-                  {...register('confirmPassword')}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-white text-sm placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirm(p => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
-            </div>
-
+        {/* New Password */}
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-foreground">
+            New Password
+          </label>
+          <div className="relative">
+            <Lock
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+              aria-hidden
+            />
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              {...register('password')}
+              className={`app-input pl-9 pr-9 ${errors.password ? 'border-red-400 dark:border-red-500' : ''}`}
+            />
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              onClick={() => setShowPassword((p) => !p)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {isSubmitting ? (
-                <span className="flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
-                  Resetting...
-                </span>
-              ) : 'Reset Password'}
+              {showPassword ? <EyeOff className="w-4 h-4" aria-hidden /> : <Eye className="w-4 h-4" aria-hidden />}
             </button>
-          </form>
-
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            <Link to="/login" className="text-primary hover:underline">← Back to login</Link>
-          </p>
+          </div>
+          {errors.password && (
+            <p className="text-xs text-red-500 dark:text-red-400">{errors.password.message}</p>
+          )}
         </div>
-      </motion.div>
-    </div>
+
+        {/* Confirm Password */}
+        <div className="space-y-1.5">
+          <label htmlFor="confirmPassword" className="text-sm font-medium text-foreground">
+            Confirm Password
+          </label>
+          <div className="relative">
+            <Lock
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+              aria-hidden
+            />
+            <input
+              id="confirmPassword"
+              type={showConfirm ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Repeat your password"
+              {...register('confirmPassword')}
+              className={`app-input pl-9 pr-9 ${errors.confirmPassword ? 'border-red-400 dark:border-red-500' : ''}`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm((p) => !p)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showConfirm ? 'Hide password' : 'Show password'}
+            >
+              {showConfirm ? <EyeOff className="w-4 h-4" aria-hidden /> : <Eye className="w-4 h-4" aria-hidden />}
+            </button>
+          </div>
+          {errors.confirmPassword && (
+            <p className="text-xs text-red-500 dark:text-red-400">{errors.confirmPassword.message}</p>
+          )}
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="btn-primary w-full"
+        >
+          {isSubmitting ? (
+            <>
+              <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Resetting…
+            </>
+          ) : (
+            'Reset Password'
+          )}
+        </button>
+      </form>
+
+      {/* Back to login */}
+      <div className="mt-6 text-center">
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden />
+          Back to sign in
+        </Link>
+      </div>
+    </AuthLayout>
   );
 }

@@ -11,39 +11,48 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+// Apply class immediately (before React hydration) to avoid flash
+const applyThemeClass = (resolved: 'light' | 'dark') => {
+  const root = document.documentElement;
+  root.classList.remove('light', 'dark');
+  root.classList.add(resolved);
+};
+
+const getResolvedTheme = (t: Theme): 'light' | 'dark' => {
+  if (t === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return t;
+};
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem('theme') as Theme;
-    return stored || 'system';
+    const stored = localStorage.getItem('theme') as Theme | null;
+    // Default to 'light' — premium B2B SaaS products are light-first
+    return stored || 'light';
   });
 
-  const getResolvedTheme = (t: Theme): 'light' | 'dark' => {
-    if (t === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return t;
-  };
-
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => getResolvedTheme(theme));
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
+    const initial = getResolvedTheme(theme);
+    applyThemeClass(initial);
+    return initial;
+  });
 
   useEffect(() => {
-    const root = document.documentElement;
     const resolved = getResolvedTheme(theme);
     setResolvedTheme(resolved);
-    root.classList.remove('light', 'dark');
-    root.classList.add(resolved);
+    applyThemeClass(resolved);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  // Listen for system theme changes
+  // Track system preference changes (only relevant when theme === 'system')
   useEffect(() => {
     if (theme !== 'system') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = () => {
       const resolved = mq.matches ? 'dark' : 'light';
       setResolvedTheme(resolved);
-      document.documentElement.classList.remove('light', 'dark');
-      document.documentElement.classList.add(resolved);
+      applyThemeClass(resolved);
     };
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -51,12 +60,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setTheme = (t: Theme) => setThemeState(t);
 
-  const toggleTheme = () => {
-    setThemeState(prev => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      return next;
-    });
-  };
+  const toggleTheme = () =>
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>

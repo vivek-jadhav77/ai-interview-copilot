@@ -1,74 +1,72 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Zap, Brain, Target, TrendingUp, CheckCircle,
-  Star, Play, ChevronDown, MessageSquare, BarChart3, Shield,
-  Sparkles, Users, Clock
+  Star, ChevronDown, MessageSquare, BarChart3, Shield,
+  Users, Clock, Play
 } from 'lucide-react';
 
-/* ─────────────────────────────────────────────────────────────────
-   DATA — All content unchanged from original
-───────────────────────────────────────────────────────────────── */
+/* ────────────────────────────────────────────────────────────────
+   DATA — unchanged from original
+──────────────────────────────────────────────────────────────── */
 
 const FEATURES = [
   {
     icon: Brain,
-    title: 'Conversational AI Interviews',
-    description:
-      'Experience realistic interviews where the AI asks one question at a time, generates context-aware follow-ups based on your answers, and remembers previous responses.',
+    title: 'Conversational AI interviews',
+    description: 'The AI asks one question at a time, generates context-aware follow-ups based on your answers, and remembers the entire conversation.',
   },
   {
     icon: Target,
-    title: 'Personalized to Your Resume',
-    description:
-      'Questions are generated from your actual resume, skills, and the job description — never generic. Every interview feels tailored to you.',
+    title: 'Personalized to your resume',
+    description: 'Questions are generated from your actual resume, skills, and job description — never generic. Every session is tailored to you.',
   },
   {
     icon: MessageSquare,
-    title: 'Intelligent AI Feedback',
-    description:
-      'Get instant structured feedback on every answer: scores for technical accuracy, communication, completeness, grammar, and more.',
+    title: 'Structured AI feedback',
+    description: 'Instant feedback on every answer: technical accuracy, communication quality, completeness, grammar, and specific improvement suggestions.',
   },
   {
     icon: TrendingUp,
-    title: 'Progress Tracking',
-    description:
-      'Track improvement across sessions. The AI references your previous interview performance to provide personalized recommendations.',
+    title: 'Progress tracking',
+    description: 'Track improvement across sessions. See exactly where you\'re getting better and where you still need work.',
   },
   {
     icon: BarChart3,
-    title: 'Detailed Reports',
-    description:
-      'Receive comprehensive interview reports with topic scores, weak areas, strong areas, and a personalized AI learning path.',
+    title: 'Detailed session reports',
+    description: 'Comprehensive reports with topic scores, weak areas, strong areas, and a personalized learning path after every interview.',
   },
   {
     icon: Shield,
-    title: 'Company Presets',
-    description:
-      'Practice in the style of Google, Microsoft, Amazon, Meta, Atlassian, or Startup interviews — adapting the difficulty and question style accordingly.',
+    title: 'Company-style presets',
+    description: 'Practice in the style of Google, Microsoft, Amazon, Meta, Atlassian, or Startup interviews — difficulty and style adjusted accordingly.',
   },
 ];
 
 const TESTIMONIALS = [
   {
     name: 'Priya Sharma',
-    role: 'SWE at Google',
+    role: 'Software Engineer, Google',
     initials: 'PS',
+    color: 'bg-violet-100 text-violet-700',
     text: "This is the most realistic AI interview practice I've tried. The follow-up questions feel exactly like what real interviewers ask.",
     rating: 5,
   },
   {
     name: 'Alex Chen',
-    role: 'Frontend Engineer at Meta',
+    role: 'Frontend Engineer, Meta',
     initials: 'AC',
-    text: 'The personalized feedback after each answer helped me identify exactly where I was weak. My interview scores improved dramatically in 2 weeks.',
+    color: 'bg-blue-100 text-blue-700',
+    text: 'The personalized feedback helped me identify exactly where I was weak. My interview confidence improved dramatically in two weeks.',
     rating: 5,
   },
   {
     name: 'Marcus Williams',
-    role: 'Full Stack Dev at Startup',
+    role: 'Full Stack Developer, Startup',
     initials: 'MW',
-    text: "The resume-based question generation is incredible. Questions about my actual projects made practice feel so much more relevant.",
+    color: 'bg-emerald-100 text-emerald-700',
+    text: "Questions about my actual projects made practice feel genuinely relevant. I stopped dreading interviews after using this for a week.",
     rating: 5,
   },
 ];
@@ -78,9 +76,9 @@ const PRICING = [
     name: 'Free',
     price: '$0',
     period: 'forever',
-    description: 'Perfect for getting started',
-    features: ['5 interviews/month', 'Basic AI feedback', 'Resume analysis', 'Interview history'],
-    cta: 'Get Started Free',
+    description: 'Get started with no commitment',
+    features: ['5 interviews per month', 'Basic AI feedback', 'Resume analysis', 'Interview history'],
+    cta: 'Get started free',
     highlighted: false,
   },
   {
@@ -88,15 +86,8 @@ const PRICING = [
     price: '$19',
     period: '/month',
     description: 'For serious job seekers',
-    features: [
-      'Unlimited interviews',
-      'Advanced AI feedback',
-      'Company presets',
-      'Priority AI model',
-      'PDF reports',
-      'Analytics dashboard',
-    ],
-    cta: 'Start Pro Trial',
+    features: ['Unlimited interviews', 'Advanced AI feedback', 'Company-style presets', 'Priority AI model', 'PDF export', 'Analytics dashboard'],
+    cta: 'Start free trial',
     highlighted: true,
   },
   {
@@ -104,117 +95,76 @@ const PRICING = [
     price: '$49',
     period: '/month',
     description: 'For teams and bootcamps',
-    features: [
-      'Everything in Pro',
-      'Up to 5 users',
-      'Admin panel',
-      'Team analytics',
-      'Priority support',
-      'Custom company presets',
-    ],
-    cta: 'Contact Sales',
+    features: ['Everything in Pro', 'Up to 5 members', 'Admin dashboard', 'Team analytics', 'Priority support', 'Custom presets'],
+    cta: 'Contact sales',
     highlighted: false,
   },
 ];
 
-const FAQ_ITEMS = [
+const FAQ = [
   {
     q: 'How does the conversational AI interview work?',
-    a: "Our AI acts as a real interviewer, asking one question at a time. After you answer, it analyzes your response and either asks a follow-up question to dive deeper or moves to the next topic. The entire conversation is context-aware — the AI remembers everything you've said in the session.",
+    a: "Our AI acts as a real interviewer — asking one question at a time, analyzing your response, and either asking a context-aware follow-up or moving to the next topic. The AI remembers everything you've said in the session.",
   },
   {
     q: 'How are questions personalized to my resume?',
-    a: "When you upload your resume and paste a job description, our AI extracts your skills, projects, experience, and the job requirements. Questions are then generated specifically around your background — for example, asking about technologies you've used or projects you've built.",
+    a: "Upload your resume and paste a job description. The AI extracts your skills, projects, and experience, then generates questions specifically around your background — asking about technologies you've used and projects you've built.",
   },
   {
     q: 'What interview types are available?',
-    a: 'We support Behavioral, Technical, HR, System Design, Coding, Frontend, Backend, Full Stack, and topic-specific interviews for JavaScript, React, Node.js, MongoDB, DSA, OOP, OS, DBMS, and Networking.',
+    a: 'Behavioral, Technical, HR, System Design, Coding, Frontend, Backend, Full Stack, and topic-specific interviews for JavaScript, React, Node.js, MongoDB, DSA, OOP, OS, DBMS, and Networking.',
   },
   {
     q: 'Can I practice for specific companies?',
-    a: "Yes! Our company presets (Google, Microsoft, Amazon, Meta, Atlassian, Startup) adjust the interview style and question approach to match what those companies are known for — without copying proprietary questions.",
+    a: 'Yes. Company presets for Google, Microsoft, Amazon, Meta, Atlassian, and Startups adjust the interview style and question approach to match what those companies are known for.',
   },
   {
-    q: 'What do I get in the AI feedback?',
-    a: 'After every answer you receive: an overall score, technical accuracy score, communication quality, completeness, confidence, grammar analysis, missing points, an ideal answer, and specific improvement suggestions.',
+    q: 'What\'s included in the AI feedback?',
+    a: 'Overall score, technical accuracy, communication quality, completeness, confidence, grammar analysis, missing points, an ideal answer, and specific improvement suggestions — after every single answer.',
   },
 ];
 
-const STATS = [
-  { icon: Users, value: '10,000+', label: 'Engineers trained' },
-  { icon: Play, value: '50,000+', label: 'Interviews conducted' },
-  { icon: TrendingUp, value: '4.8/5', label: 'Average rating' },
-  { icon: Clock, value: '2 min', label: 'Setup time' },
-];
-
-/* ─────────────────────────────────────────────────────────────────
-   ANIMATION VARIANTS
-───────────────────────────────────────────────────────────────── */
-
+/* ────────────────────────────────────────────────────────────────
+   ANIMATIONS — subtle, professional
+──────────────────────────────────────────────────────────────── */
 const fadeUp = {
-  initial: { opacity: 0, y: 16 },
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.4 },
+  transition: { duration: 0.35 },
 };
 
-const staggerChildren = {
-  animate: { transition: { staggerChildren: 0.08 } },
-};
-
-/* ─────────────────────────────────────────────────────────────────
-   SHARED SECTION HEADER
-───────────────────────────────────────────────────────────────── */
-
-const SectionHeader = ({
-  eyebrow,
-  title,
-  subtitle,
-}: {
-  eyebrow?: string;
-  title: React.ReactNode;
-  subtitle?: string;
-}) => (
-  <div className="text-center mb-14">
-    {eyebrow && (
-      <p className="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-3">
-        {eyebrow}
-      </p>
-    )}
-    <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-4">
-      {title}
-    </h2>
-    {subtitle && (
-      <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-        {subtitle}
-      </p>
-    )}
-  </div>
+/* ────────────────────────────────────────────────────────────────
+   SECTION LABEL
+──────────────────────────────────────────────────────────────── */
+const Label = ({ children }: { children: React.ReactNode }) => (
+  <p className="text-xs font-semibold uppercase tracking-widest text-blue-600 mb-3">
+    {children}
+  </p>
 );
 
-/* ─────────────────────────────────────────────────────────────────
-   MAIN COMPONENT
-───────────────────────────────────────────────────────────────── */
-
+/* ────────────────────────────────────────────────────────────────
+   MAIN PAGE
+──────────────────────────────────────────────────────────────── */
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden">
 
       {/* ── Navbar ────────────────────────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 h-14 lp-nav">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-full flex items-center justify-between">
+
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
             <div className="lp-logo-mark">
-              <Zap className="w-4 h-4 text-white" aria-hidden />
+              <Zap className="w-3.5 h-3.5 text-white" aria-hidden />
             </div>
-            <span className="font-bold text-base text-foreground tracking-tight">
-              InterviewAI
-            </span>
+            <span className="font-semibold text-sm text-slate-900">InterviewAI</span>
           </Link>
 
-          {/* Desktop nav links */}
+          {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-7">
             <a href="#features"     className="lp-nav-link">Features</a>
             <a href="#pricing"      className="lp-nav-link">Pricing</a>
@@ -222,84 +172,75 @@ export default function LandingPage() {
             <a href="#faq"          className="lp-nav-link">FAQ</a>
           </div>
 
-          {/* Auth buttons */}
+          {/* Auth */}
           <div className="flex items-center gap-2">
             <Link
               to="/login"
-              className="hidden sm:inline-flex items-center h-8 px-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="hidden sm:inline-flex items-center h-8 px-3 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
             >
-              Log in
+              Sign in
             </Link>
             <Link to="/signup" className="lp-btn-nav">
-              Get Started
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+              Get started
             </Link>
           </div>
         </div>
       </nav>
 
       {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="pt-28 pb-20 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Eyebrow badge */}
+      <section className="pt-32 pb-20 px-5 sm:px-8">
+        <div className="max-w-3xl mx-auto text-center">
+
+          {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="inline-flex items-center gap-1.5 mb-7"
+            className="mb-7"
           >
             <span className="lp-badge">
-              <Sparkles className="w-3.5 h-3.5 text-blue-500" aria-hidden />
-              Powered by Google Gemini AI
+              Powered by Google Gemini
             </span>
           </motion.div>
 
-          {/* Heading */}
+          {/* Headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-5 text-balance leading-tight"
-          >
-            Ace your next interview
-            <br className="hidden sm:block" />
-            with AI-powered practice
-          </motion.h1>
-
-          {/* Sub-heading */}
-          <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-lg text-muted-foreground max-w-2xl mx-auto mb-9 leading-relaxed"
+            transition={{ duration: 0.35, delay: 0.05 }}
+            className="text-4xl sm:text-5xl lg:text-[56px] font-bold text-slate-900 tracking-tight leading-[1.1] mb-5 text-balance"
           >
-            Practice with a conversational AI interviewer that adapts to your
-            resume, asks follow-up questions, and provides detailed feedback —
-            just like a real interview.
-          </motion.p>
+            Interview preparation
+            <br className="hidden sm:block" />
+            that actually works.
+          </motion.h1>
 
-          {/* CTA buttons */}
-          <motion.div
+          {/* Subtitle */}
+          <motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
+            transition={{ duration: 0.35, delay: 0.1 }}
+            className="text-lg text-slate-500 max-w-xl mx-auto leading-relaxed mb-9"
+          >
+            Practice with an AI interviewer that adapts to your resume,
+            asks real follow-up questions, and gives you structured feedback
+            after every answer.
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.15 }}
             className="flex flex-col sm:flex-row gap-3 justify-center"
           >
-            <button
-              onClick={() => navigate('/signup')}
-              className="lp-btn-primary"
-              aria-label="Create free account"
-            >
-              Start Free Today
+            <button onClick={() => navigate('/signup')} className="lp-btn-primary">
+              Start for free
               <ArrowRight className="w-4 h-4" aria-hidden />
             </button>
-            <button
-              onClick={() => navigate('/login')}
-              className="lp-btn-secondary"
-              aria-label="Log in to existing account"
-            >
-              <Play className="w-4 h-4" aria-hidden />
-              See How It Works
+            <button onClick={() => navigate('/login')} className="lp-btn-secondary">
+              <Play className="w-4 h-4 text-slate-400" aria-hidden />
+              Watch demo
             </button>
           </motion.div>
 
@@ -307,86 +248,88 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="flex flex-wrap items-center justify-center gap-5 mt-8"
+            transition={{ delay: 0.25 }}
+            className="flex flex-wrap items-center justify-center gap-5 mt-7"
           >
             {[
               'No credit card required',
               '5 free interviews',
               'Setup in 2 minutes',
             ].map((item) => (
-              <span
-                key={item}
-                className="flex items-center gap-1.5 text-sm text-muted-foreground"
-              >
-                <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0" aria-hidden />
+              <span key={item} className="flex items-center gap-1.5 text-sm text-slate-500">
+                <CheckCircle className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" aria-hidden />
                 {item}
               </span>
             ))}
           </motion.div>
         </div>
 
-        {/* Product mockup */}
+        {/* ── Product screenshot mockup ── */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
           className="max-w-3xl mx-auto mt-16"
-          aria-label="Product preview"
         >
           <div className="lp-mockup">
             {/* Browser chrome */}
-            <div className="lp-mockup-chrome flex items-center gap-2 px-4 py-3">
+            <div className="lp-mockup-chrome flex items-center gap-2.5 px-4 py-3">
               <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                <div className="w-3 h-3 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                <div className="w-3 h-3 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+                <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
+                <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
+                <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
               </div>
-              <div className="flex-1 mx-4 h-6 bg-background rounded-md border border-border flex items-center px-3">
-                <span className="text-xs text-muted-foreground">app.interviewai.com/interview</span>
+              <div className="flex-1 h-6 bg-white rounded border border-gray-200 flex items-center px-3 mx-2">
+                <span className="text-xs text-gray-400 select-none">app.interviewai.com/interview/room</span>
               </div>
+              <div className="w-4 h-4 rounded bg-gray-200 flex-shrink-0" />
             </div>
 
-            {/* Interview room preview */}
+            {/* Interview room — light themed */}
             <div className="lp-mockup-body p-6 md:p-8">
-              {/* AI Question */}
+              {/* Header row */}
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-slate-600">Live Interview — React · Technical · Medium</span>
+                </div>
+                <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-1 rounded">02:34</span>
+              </div>
+
+              {/* Progress bar */}
+              <div className="w-full h-1 bg-gray-100 rounded-full mb-6">
+                <div className="h-full w-1/4 bg-blue-600 rounded-full" />
+              </div>
+
+              {/* AI question */}
               <div className="flex items-start gap-3 mb-5">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Brain className="w-4 h-4 text-white" aria-hidden />
+                <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Brain className="w-3.5 h-3.5 text-white" aria-hidden />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                      AI Interviewer
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Technical · React · Medium
-                    </span>
+                    <span className="text-xs font-semibold text-blue-600">AI Interviewer</span>
+                    <span className="text-xs text-slate-400">Question 2 of 8</span>
                   </div>
-                  <div className="lp-mockup-bubble px-4 py-3 text-sm leading-relaxed text-foreground">
-                    You mentioned you've worked with React at your previous internship.
-                    Can you walk me through how you managed state in a large-scale
-                    component tree, and what trade-offs you considered between
-                    Context API, Redux, and Zustand?
+                  <div className="lp-mockup-bubble px-4 py-3 text-sm">
+                    You mentioned working with React at your previous internship. Can you walk me through how you managed state in a large-scale component tree, and what trade-offs you considered between Context API and Zustand?
                   </div>
                 </div>
               </div>
 
-              {/* User answer area */}
-              <div className="pl-11">
-                <div className="lp-mockup-textarea h-20 flex items-center justify-center text-sm text-muted-foreground">
-                  Your answer goes here…
+              {/* Answer area */}
+              <div className="pl-10">
+                <div className="lp-mockup-user-input h-20 flex items-center justify-center text-sm italic">
+                  Type your answer here…
                 </div>
                 <div className="flex items-center justify-between mt-3">
-                  <span className="text-xs text-muted-foreground">
-                    Question 2 of 8 &middot; 2:34 remaining
-                  </span>
+                  <span className="text-xs text-slate-400">Hint available · Skip allowed</span>
                   <div className="flex gap-2">
-                    <button className="px-3 py-1.5 rounded-md border border-border text-xs text-muted-foreground hover:bg-muted transition-colors">
+                    <button className="px-3 py-1.5 rounded-md border border-gray-200 bg-white text-xs text-slate-600 hover:bg-slate-50 transition-colors">
                       Skip
                     </button>
                     <button className="px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors">
-                      Submit Answer →
+                      Submit →
                     </button>
                   </div>
                 </div>
@@ -396,341 +339,255 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* ── Stats row ─────────────────────────────────────────────── */}
-      <section className="border-y border-border bg-muted/30 py-10 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            variants={staggerChildren}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-6"
-          >
-            {STATS.map(({ icon: Icon, value, label }) => (
-              <motion.div
-                key={label}
-                variants={fadeUp}
-                className="flex flex-col items-center text-center gap-1"
-              >
-                <Icon className="w-5 h-5 text-blue-500 mb-1" aria-hidden />
-                <span className="text-2xl font-bold text-foreground tabular-nums">
-                  {value}
-                </span>
-                <span className="text-sm text-muted-foreground">{label}</span>
-              </motion.div>
-            ))}
-          </motion.div>
+      {/* ── Stats strip ───────────────────────────────────────────── */}
+      <section className="border-y border-gray-200 bg-slate-50 py-8 px-5 sm:px-8">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
+          {[
+            { icon: Users,    value: '10,000+',  label: 'Engineers trained' },
+            { icon: Play,     value: '50,000+',  label: 'Interviews completed' },
+            { icon: Star,     value: '4.8 / 5',  label: 'Average rating' },
+            { icon: Clock,    value: '< 2 min',  label: 'Time to first interview' },
+          ].map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex flex-col items-center text-center">
+              <Icon className="w-4 h-4 text-slate-400 mb-2" aria-hidden />
+              <span className="text-xl font-bold text-slate-900 tabular-nums">{value}</span>
+              <span className="text-xs text-slate-500 mt-0.5">{label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* ── Features ──────────────────────────────────────────────── */}
-      <section id="features" className="py-24 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <SectionHeader
-              eyebrow="Features"
-              title="Everything you need to land the job"
-              subtitle="A focused set of high-impact features that make a real difference in your interview preparation."
-            />
-          </motion.div>
+      <section id="features" className="py-24 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-14">
+            <Label>Features</Label>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-4">
+              Everything you need to land the job
+            </h2>
+            <p className="text-slate-500 text-lg max-w-xl mx-auto">
+              A focused set of high-impact features that make a real difference.
+            </p>
+          </div>
 
-          <motion.div
-            variants={staggerChildren}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
-            {FEATURES.map((feature) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FEATURES.map((f, i) => (
               <motion.div
-                key={feature.title}
-                variants={fadeUp}
+                key={f.title}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: i * 0.06 }}
                 className="lp-card p-6 group"
               >
-                {/* Icon — flat, no gradient */}
-                <div className="lp-feature-icon text-muted-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
-                  <feature.icon className="w-5 h-5" aria-hidden />
+                <div className="lp-feature-icon">
+                  <f.icon className="w-4.5 h-4.5" aria-hidden />
                 </div>
-                <h3 className="font-semibold text-base text-foreground mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {feature.description}
-                </p>
+                <h3 className="font-semibold text-slate-900 mb-1.5">{f.title}</h3>
+                <p className="text-sm text-slate-500 leading-relaxed">{f.description}</p>
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ── Testimonials ──────────────────────────────────────────── */}
-      <section
-        id="testimonials"
-        className="py-24 px-4 sm:px-6 lp-section-alt"
-      >
+      <section id="testimonials" className="py-24 px-5 sm:px-8 lp-section-alt">
         <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <SectionHeader
-              eyebrow="Testimonials"
-              title="Loved by engineers worldwide"
-              subtitle="See what developers are saying about InterviewAI."
-            />
-          </motion.div>
+          <div className="text-center mb-14">
+            <Label>Testimonials</Label>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-4">
+              Trusted by engineers worldwide
+            </h2>
+            <p className="text-slate-500 text-lg">
+              See what developers are saying about InterviewAI.
+            </p>
+          </div>
 
-          <motion.div
-            variants={staggerChildren}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-5"
-          >
-            {TESTIMONIALS.map((t) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {TESTIMONIALS.map((t, i) => (
               <motion.div
                 key={t.name}
-                variants={fadeUp}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: i * 0.08 }}
                 className="lp-testimonial-card p-6 flex flex-col"
               >
                 {/* Stars */}
-                <div className="flex gap-0.5 mb-4" aria-label={`${t.rating} stars`}>
-                  {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4 fill-amber-400 text-amber-400"
-                      aria-hidden
-                    />
+                <div className="flex gap-0.5 mb-4">
+                  {Array.from({ length: t.rating }).map((_, idx) => (
+                    <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" aria-hidden />
                   ))}
                 </div>
 
-                <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
+                <p className="text-sm text-slate-600 leading-relaxed flex-1 mb-5">
                   &ldquo;{t.text}&rdquo;
                 </p>
 
-                {/* Author */}
-                <div className="flex items-center gap-3 pt-5 border-t border-border">
-                  <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-950 border border-blue-100 dark:border-blue-900 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                      {t.initials}
-                    </span>
+                <div className="flex items-center gap-3 pt-5 border-t border-gray-100">
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${t.color}`}>
+                    {t.initials}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-foreground">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                    <p className="text-sm font-semibold text-slate-900">{t.name}</p>
+                    <p className="text-xs text-slate-500">{t.role}</p>
                   </div>
                 </div>
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ── Pricing ───────────────────────────────────────────────── */}
-      <section id="pricing" className="py-24 px-4 sm:px-6">
+      <section id="pricing" className="py-24 px-5 sm:px-8">
         <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <SectionHeader
-              eyebrow="Pricing"
-              title="Simple, transparent pricing"
-              subtitle="Start for free. Upgrade when you're ready."
-            />
-          </motion.div>
+          <div className="text-center mb-14">
+            <Label>Pricing</Label>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-4">
+              Simple, transparent pricing
+            </h2>
+            <p className="text-slate-500 text-lg">Start free. Upgrade when you're ready.</p>
+          </div>
 
-          <motion.div
-            variants={staggerChildren}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start"
-          >
-            {PRICING.map((plan) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+            {PRICING.map((plan, i) => (
               <motion.div
                 key={plan.name}
-                variants={fadeUp}
-                className={`relative rounded-xl p-6 border ${
-                  plan.highlighted
-                    ? 'lp-pricing-highlight'
-                    : 'bg-card border-border'
-                }`}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: i * 0.08 }}
+                className={`relative p-6 ${plan.highlighted ? 'lp-pricing-highlight' : 'lp-pricing-card'}`}
               >
-                {/* Popular badge */}
                 {plan.highlighted && (
-                  <div className="lp-popular-badge">Most Popular</div>
+                  <div className="lp-popular-badge">Most popular</div>
                 )}
 
-                {/* Plan name + desc */}
                 <div className="mb-5">
-                  <h3 className="font-bold text-base text-foreground mb-0.5">
-                    {plan.name}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">{plan.description}</p>
+                  <h3 className="font-bold text-slate-900 mb-0.5">{plan.name}</h3>
+                  <p className="text-xs text-slate-500">{plan.description}</p>
                 </div>
 
-                {/* Price */}
                 <div className="flex items-baseline gap-1 mb-6">
-                  <span className="text-4xl font-bold text-foreground">
-                    {plan.price}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{plan.period}</span>
+                  <span className="text-4xl font-bold text-slate-900 tabular-nums">{plan.price}</span>
+                  <span className="text-sm text-slate-500">{plan.period}</span>
                 </div>
 
-                {/* Features list */}
-                <ul className="space-y-2.5 mb-7">
+                <ul className="space-y-2.5 mb-6">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <CheckCircle
-                        className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5"
-                        aria-hidden
-                      />
-                      <span className="text-foreground">{f}</span>
+                      <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" aria-hidden />
+                      <span className="text-slate-700">{f}</span>
                     </li>
                   ))}
                 </ul>
 
-                {/* CTA */}
                 <button
                   onClick={() => navigate('/signup')}
-                  className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-colors duration-150 ${
+                  className={`w-full h-9 rounded-lg text-sm font-semibold transition-colors duration-150 ${
                     plan.highlighted
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-600'
-                      : 'bg-transparent border border-border text-foreground hover:bg-muted'
+                      ? 'bg-blue-600 text-white hover:bg-blue-700'
+                      : 'bg-white text-slate-700 border border-gray-200 hover:bg-slate-50'
                   }`}
                 >
                   {plan.cta}
                 </button>
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────── */}
-      <section id="faq" className="py-24 px-4 sm:px-6 lp-section-alt">
+      <section id="faq" className="py-24 px-5 sm:px-8 lp-section-alt">
         <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <SectionHeader
-              eyebrow="FAQ"
-              title="Frequently asked questions"
-            />
-          </motion.div>
+          <div className="text-center mb-12">
+            <Label>FAQ</Label>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+              Frequently asked questions
+            </h2>
+          </div>
 
-          <motion.div
-            variants={staggerChildren}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="space-y-3"
-          >
-            {FAQ_ITEMS.map((item, i) => (
-              <motion.details
-                key={i}
-                variants={fadeUp}
-                className="lp-faq-item group"
-              >
-                <summary className="flex items-center justify-between gap-4 cursor-pointer px-5 py-4 font-medium text-sm text-foreground list-none">
-                  {item.q}
+          <div className="space-y-2">
+            {FAQ.map((item, i) => (
+              <div key={i} className="lp-faq-item overflow-hidden">
+                <button
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  aria-expanded={openFaq === i}
+                >
+                  <span className="font-medium text-sm text-slate-900">{item.q}</span>
                   <ChevronDown
-                    className="w-4 h-4 text-muted-foreground group-open:rotate-180 transition-transform duration-200 flex-shrink-0"
+                    className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${openFaq === i ? 'rotate-180' : ''}`}
                     aria-hidden
                   />
-                </summary>
-                <p className="px-5 pb-4 text-sm text-muted-foreground leading-relaxed">
-                  {item.a}
-                </p>
-              </motion.details>
+                </button>
+                {openFaq === i && (
+                  <div className="px-5 pb-4">
+                    <p className="text-sm text-slate-500 leading-relaxed">{item.a}</p>
+                  </div>
+                )}
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ── CTA ───────────────────────────────────────────────────── */}
-      <section className="py-24 px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="max-w-2xl mx-auto"
-        >
-          {/* Dark CTA box */}
-          <div className="lp-cta-box text-center px-8 py-16">
-            {/* Icon */}
-            <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center mx-auto mb-6">
-              <Zap className="w-6 h-6 text-white" aria-hidden />
+      <section className="py-24 px-5 sm:px-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="lp-cta-box px-8 py-16 text-center">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mx-auto mb-6">
+              <Zap className="w-5 h-5 text-white" aria-hidden />
             </div>
-
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4 text-white tracking-tight">
-              Ready to start practicing?
+            <h2 className="text-3xl font-bold text-white tracking-tight mb-3">
+              Ready to start?
             </h2>
-            <p className="text-white/70 text-base mb-8 leading-relaxed">
-              Join thousands of engineers using AI to prepare for their dream job.
+            <p className="text-slate-400 mb-8 leading-relaxed">
+              Join thousands of engineers preparing for their next role with AI.
             </p>
-
             <button
               onClick={() => navigate('/signup')}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-white text-zinc-900 font-semibold text-sm hover:bg-zinc-100 transition-colors duration-150"
+              className="inline-flex items-center gap-2 h-10 px-6 rounded-lg bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors"
             >
-              Get Started Free
+              Create free account
               <ArrowRight className="w-4 h-4" aria-hidden />
             </button>
-
-            <p className="mt-4 text-sm text-white/50">
-              No credit card required
-            </p>
+            <p className="mt-4 text-xs text-slate-600">No credit card required</p>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ── Footer ────────────────────────────────────────────────── */}
-      <footer className="lp-footer py-10 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Top row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
-            {/* Brand */}
-            <div className="flex items-center gap-2.5">
-              <div className="lp-logo-mark flex-shrink-0">
-                <Zap className="w-4 h-4 text-white" aria-hidden />
+      <footer className="lp-footer py-10 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-8">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="lp-logo-mark">
+                <Zap className="w-3.5 h-3.5 text-white" aria-hidden />
               </div>
-              <span className="font-bold text-foreground">InterviewAI</span>
-            </div>
+              <span className="font-semibold text-sm text-slate-900">InterviewAI</span>
+            </Link>
 
-            {/* Footer nav */}
-            <nav className="flex flex-wrap gap-6" aria-label="Footer navigation">
-              <a href="#features"     className="lp-nav-link text-xs">Features</a>
-              <a href="#pricing"      className="lp-nav-link text-xs">Pricing</a>
-              <a href="#testimonials" className="lp-nav-link text-xs">Reviews</a>
-              <a href="#faq"          className="lp-nav-link text-xs">FAQ</a>
-            </nav>
+            <div className="flex flex-wrap gap-6">
+              <a href="#features"     className="text-sm text-slate-500 hover:text-slate-900 transition-colors">Features</a>
+              <a href="#pricing"      className="text-sm text-slate-500 hover:text-slate-900 transition-colors">Pricing</a>
+              <a href="#testimonials" className="text-sm text-slate-500 hover:text-slate-900 transition-colors">Reviews</a>
+              <a href="#faq"          className="text-sm text-slate-500 hover:text-slate-900 transition-colors">FAQ</a>
+              <Link to="/login"       className="text-sm text-slate-500 hover:text-slate-900 transition-colors">Sign in</Link>
+            </div>
           </div>
 
-          {/* Divider */}
-          <div className="h-px bg-border mb-6" />
+          <div className="h-px bg-gray-200 mb-6" />
 
-          {/* Bottom row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>© 2024 InterviewAI. All rights reserved.</p>
-            <p className="flex items-center gap-1.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500" />
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs text-slate-500">© 2024 InterviewAI. All rights reserved.</p>
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
               All systems operational
-            </p>
+            </div>
           </div>
         </div>
       </footer>
