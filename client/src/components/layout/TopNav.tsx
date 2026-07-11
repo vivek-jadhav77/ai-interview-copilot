@@ -1,6 +1,5 @@
-import { Menu, Sun, Moon, LogOut, User, ChevronDown, Plus, LayoutDashboard } from 'lucide-react';
+import { Menu, LogOut, User, ChevronDown, Plus, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
@@ -12,7 +11,6 @@ interface TopNavProps {
 
 export const TopNav = ({ onMenuClick }: TopNavProps) => {
   const { user, logout } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -77,17 +75,7 @@ export const TopNav = ({ onMenuClick }: TopNavProps) => {
 
         <div className="w-px h-5 bg-gray-200 hidden sm:block mx-1" />
 
-        <button
-          onClick={toggleTheme}
-          className="p-1.5 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
-          aria-label={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} mode`}
-          title={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {resolvedTheme === 'light'
-            ? <Moon className="w-4 h-4" />
-            : <Sun className="w-4 h-4" />
-          }
-        </button>
+
 
         {/* User menu */}
         <div className="relative" ref={menuRef}>

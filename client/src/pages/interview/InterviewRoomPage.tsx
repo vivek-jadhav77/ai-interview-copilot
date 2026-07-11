@@ -137,6 +137,7 @@ export default function InterviewRoomPage() {
       if (nextUnanswered) {
         setCurrentQuestion({ _id: nextUnanswered._id, text: nextUnanswered.text, order: nextUnanswered.order });
       }
+      if (interviewData.session) setSession(interviewData.session as SessionState);
     }
   }, [interviewData, locationState]);
 
@@ -166,6 +167,7 @@ export default function InterviewRoomPage() {
         setTimeout(() => navigate(`/interview/${id}/report`), 2500);
       } else if (result.nextQuestion) {
         setCurrentQuestion(result.nextQuestion);
+        if (result.session) setSession(result.session as SessionState);
       }
     } catch (error) {
       toast.error(extractErrorMessage(error));
@@ -191,14 +193,14 @@ export default function InterviewRoomPage() {
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="text-center space-y-4"
+          className="bg-white p-10 rounded-2xl border border-gray-200 shadow-sm text-center max-w-md w-full space-y-4"
         >
-          <div className="w-16 h-16 rounded-full bg-green-50 border border-green-200 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-green-50 border border-green-100 flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900">Interview Complete!</h2>
-          <p className="text-slate-500">Generating your personalized report…</p>
-          <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Interview Complete!</h2>
+          <p className="text-slate-500 text-sm">Generating your personalized report…</p>
+          <div className="flex items-center justify-center gap-2 pt-4 text-sm font-medium text-slate-400">
             <div className="w-4 h-4 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
             Please wait
           </div>
@@ -208,30 +210,30 @@ export default function InterviewRoomPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="max-w-3xl mx-auto space-y-5 pb-10">
 
       {/* ── Session header bar ─────────────────────────────────────── */}
-      <div className="app-card p-4">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center">
-              <Brain className="w-3.5 h-3.5 text-white" />
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+              <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-semibold text-sm text-slate-900">AI Interviewer</span>
+            <span className="font-bold text-slate-900">AI Interviewer</span>
           </div>
           <div className="flex items-center gap-4 text-sm text-slate-500">
-            <div className="flex items-center gap-1.5 font-mono text-xs bg-slate-100 px-2.5 py-1 rounded-md">
-              <Clock className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 font-mono font-medium text-xs bg-slate-50 border border-gray-100 px-2.5 py-1.5 rounded-md shadow-sm">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
               {formatDuration(timer)}
             </div>
-            <span className="text-xs font-medium text-slate-700">
+            <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">
               Q{(session?.currentQuestionIndex || 0) + 1}/{session?.totalQuestionsPlanned || '?'}
             </span>
           </div>
         </div>
 
         {/* Progress bar */}
-        <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-gray-100">
           <motion.div
             className="h-full bg-blue-600 rounded-full"
             initial={{ width: 0 }}
@@ -242,35 +244,35 @@ export default function InterviewRoomPage() {
       </div>
 
       {/* ── Feedback panel ─────────────────────────────────────────── */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {showFeedback && lastFeedback && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="app-card p-6 border-blue-200 bg-blue-50"
+            className="bg-blue-50/50 rounded-xl border border-blue-100 shadow-sm p-6"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-blue-600" />
+            <div className="flex items-center justify-between mb-5 pb-4 border-b border-blue-100/50">
+              <h3 className="font-bold text-base text-blue-900 flex items-center gap-2">
+                <Lightbulb className="w-5 h-5 text-blue-600" />
                 AI Feedback
               </h3>
-              <span className={`text-2xl font-bold tabular-nums ${scoreTextColor(lastFeedback.scores.overall)}`}>
+              <span className={`text-3xl font-bold tabular-nums tracking-tight ${scoreTextColor(lastFeedback.scores.overall)}`}>
                 {lastFeedback.scores.overall}%
               </span>
             </div>
 
             {/* Score bars */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               {Object.entries(lastFeedback.scores)
                 .filter(([k]) => k !== 'overall')
                 .map(([key, val]) => (
-                  <div key={key}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-slate-500 capitalize">{key}</span>
-                      <span className="font-medium text-slate-700">{val}%</span>
+                  <div key={key} className="bg-white p-3 rounded-lg border border-blue-50 shadow-sm">
+                    <div className="flex justify-between text-xs mb-2">
+                      <span className="text-slate-600 font-medium capitalize">{key}</span>
+                      <span className="font-bold text-slate-900">{val}%</span>
                     </div>
-                    <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden border border-gray-100">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${val}%` }}
@@ -283,16 +285,18 @@ export default function InterviewRoomPage() {
               }
             </div>
 
-            <p className="text-sm text-slate-600 mb-4 leading-relaxed">{lastFeedback.overallFeedback}</p>
+            <div className="bg-white p-5 rounded-lg border border-blue-50 shadow-sm mb-5">
+              <p className="text-sm text-slate-700 leading-relaxed font-medium">{lastFeedback.overallFeedback}</p>
+            </div>
 
             {lastFeedback.missingPoints.length > 0 && (
-              <div className="mb-4">
-                <p className="text-xs font-semibold text-amber-700 mb-1.5 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5" /> Missing Points
+              <div className="mb-6 bg-amber-50/50 p-4 rounded-lg border border-amber-100">
+                <p className="text-xs font-bold text-amber-800 mb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                  <AlertCircle className="w-4 h-4" /> Missing Points
                 </p>
-                <ul className="space-y-1">
-                  {lastFeedback.missingPoints.slice(0, 3).map((p, i) => (
-                    <li key={i} className="text-xs text-slate-600 flex items-start gap-1.5">
+                <ul className="space-y-1.5">
+                  {lastFeedback.missingPoints.slice(0, 4).map((p, i) => (
+                    <li key={i} className="text-sm text-slate-700 flex items-start gap-2">
                       <span className="text-amber-500 mt-0.5">•</span>{p}
                     </li>
                   ))}
@@ -302,9 +306,10 @@ export default function InterviewRoomPage() {
 
             <button
               onClick={handleContinue}
-              className="btn-primary w-full justify-center"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm"
             >
-              Continue to Next Question →
+              Continue to Next Question
+              <SkipForward className="w-4 h-4" />
             </button>
           </motion.div>
         )}
@@ -316,47 +321,48 @@ export default function InterviewRoomPage() {
           key={currentQuestion._id}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-4"
+          className="space-y-5"
         >
           {/* Question card */}
-          <div className="app-card p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="text-xs font-bold text-blue-700 uppercase tracking-wider bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-md shadow-sm">
                 Question {currentQuestion.order + 1}
               </span>
-              <div className="flex items-center gap-1 text-xs text-slate-400 font-mono">
-                <Clock className="w-3 h-3" />
+              <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono font-medium">
+                <Clock className="w-3.5 h-3.5" />
                 {formatDuration(questionTimer)}
               </div>
             </div>
-            <p className="text-base leading-relaxed font-medium text-slate-900">
+            <p className="text-lg sm:text-xl leading-relaxed font-semibold text-slate-900">
               {currentQuestion.text}
             </p>
           </div>
 
           {/* Answer card */}
-          <div className="app-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-slate-900">Your Answer</label>
-              <div className="flex items-center gap-2">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label className="text-sm font-bold text-slate-900 uppercase tracking-wider">Your Answer</label>
+              <div className="flex items-center gap-3">
                 {isListening && (
-                  <span className="text-xs text-red-500 font-medium flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
-                    Recording
+                  <span className="text-xs text-red-600 font-semibold flex items-center gap-1.5 bg-red-50 border border-red-100 px-2.5 py-1 rounded-md">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block" />
+                    Recording...
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={toggleVoice}
                   className={cn(
-                    'p-1.5 rounded-md transition-colors text-sm',
+                    'p-2 rounded-lg transition-colors text-sm font-medium border shadow-sm flex items-center gap-2',
                     isListening
-                      ? 'bg-red-50 text-red-500 border border-red-200'
-                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                      ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
+                      : 'bg-white border-gray-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   )}
                   title={isListening ? 'Stop recording' : 'Start voice input'}
                 >
                   {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  <span className="hidden sm:inline">{isListening ? 'Stop' : 'Voice Input'}</span>
                 </button>
               </div>
             </div>
@@ -366,7 +372,7 @@ export default function InterviewRoomPage() {
               value={answer + transcript}
               onChange={(e) => setAnswer(e.target.value.slice(0, answer.length + 1))}
               placeholder="Type your answer here… Be thorough and use specific examples from your experience."
-              className="answer-editor"
+              className="w-full min-h-[240px] p-4 rounded-xl border border-gray-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600 focus-visible:bg-white transition-all resize-y leading-relaxed"
               disabled={isSubmitting}
               onInput={(e) => {
                 const ta = e.target as HTMLTextAreaElement;
@@ -375,19 +381,23 @@ export default function InterviewRoomPage() {
             />
 
             {isListening && transcript && (
-              <p className="text-xs text-slate-400 italic">🎤 {transcript}</p>
+              <div className="p-3 bg-slate-50 border border-gray-200 rounded-lg">
+                <p className="text-sm text-slate-600 italic flex gap-2">
+                  <span>🎤</span> {transcript}
+                </p>
+              </div>
             )}
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-slate-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-gray-100">
+              <span className="text-xs font-medium text-slate-400">
                 {wordCount} word{wordCount !== 1 ? 's' : ''} · {answer.length} characters
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleSubmit(true)}
                   disabled={isSubmitting}
-                  className="btn-secondary"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 border border-gray-200 bg-white text-slate-600 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors shadow-sm disabled:opacity-50"
                 >
                   <SkipForward className="w-4 h-4" />
                   Skip
@@ -396,7 +406,7 @@ export default function InterviewRoomPage() {
                   type="button"
                   onClick={() => handleSubmit(false)}
                   disabled={isSubmitting || !answer.trim()}
-                  className="btn-primary"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>

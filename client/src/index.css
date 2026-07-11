@@ -396,10 +396,7 @@
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid #E5E7EB;
 }
-.dark .lp-nav {
-  background: rgba(11, 16, 24, 0.95);
-  border-bottom-color: #1E293B;
-}
+
 
 .lp-nav-link {
   color: #64748B;
@@ -409,7 +406,7 @@
   text-decoration: none;
 }
 .lp-nav-link:hover { color: #0F172A; }
-.dark .lp-nav-link:hover { color: #F8FAFC; }
+
 
 /* ── Logo mark ──────────────────────────────────────────────────── */
 .lp-logo-mark {
