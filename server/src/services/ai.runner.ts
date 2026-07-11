@@ -114,6 +114,8 @@ export interface RunAIOptions {
    * Defaults to FALLBACK_MODELS from resilience config.
    */
   models?: string[];
+  /** Forces the AI to return a specific mime type (e.g. application/json). */
+  responseMimeType?: string;
 }
 
 /**
@@ -159,7 +161,10 @@ export const runAI = async (
 
         // NOTE: The Google GenAI SDK does not natively consume AbortSignal yet,
         // so we race the Promise against our own timeout rejection.
-        const generatePromise = aiModel.generateContent(prompt);
+        const generatePromise = aiModel.generateContent({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: options.responseMimeType ? { responseMimeType: options.responseMimeType } : undefined
+        });
         const timeoutPromise = new Promise<never>((_, reject) => {
           controller.signal.addEventListener('abort', () =>
             reject(new Error(`AI request timed out after ${timeoutMs}ms`))

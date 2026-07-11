@@ -106,8 +106,8 @@ const parseJSON = <T>(text: string): T => {
  * safeGenerate — thin wrapper that routes every prompt through the
  * centralized ai.runner (retry, backoff, model fallback, timeout).
  */
-const safeGenerate = async (prompt: string, operation?: string): Promise<string> => {
-  return runAI(prompt, { operation });
+const safeGenerate = async (prompt: string, operation?: string, options?: import('./ai.runner').RunAIOptions): Promise<string> => {
+  return runAI(prompt, { operation, ...options });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ Evaluate this answer and respond with a JSON object (no markdown, pure JSON) mat
   "suggestedFollowUp": "<optional: the most important follow-up question if shouldAskFollowUp is true>"
 }`;
 
-    const text = await safeGenerate(prompt, 'generateAnswerFeedback');
+    const text = await safeGenerate(prompt, 'generateAnswerFeedback', { responseMimeType: 'application/json' });
     return parseJSON<AIFeedback>(text);
   } catch (error) {
     logger.error('AI generateAnswerFeedback error:', error);
@@ -352,7 +352,7 @@ Generate a comprehensive performance report as a JSON object (pure JSON, no mark
 
 The learningPath should contain 5-8 specific, real resources targeted at the candidate's weak areas.`;
 
-    const text = await runAI(prompt, { operation: 'generateInterviewReport' });
+    const text = await runAI(prompt, { operation: 'generateInterviewReport', responseMimeType: 'application/json', timeoutMs: 60000 });
     return parseJSON<AIInterviewReport>(text);
   } catch (error) {
     logger.error({ service: 'ai.service', operation: 'generateInterviewReport', error: (error as any)?.message });
@@ -392,7 +392,7 @@ Return this exact JSON structure:
   "formatScore": <0-100>
 }`;
 
-    const text = await runAI(prompt, { operation: 'analyzeResume' });
+    const text = await runAI(prompt, { operation: 'analyzeResume', responseMimeType: 'application/json', timeoutMs: 60000 });
     return parseJSON<AIResumeAnalysis>(text);
   } catch (error) {
     logger.error({ service: 'ai.service', operation: 'analyzeResume', error: (error as any)?.message });
@@ -426,7 +426,7 @@ Return:
   "salary": ""
 }`;
 
-    const text = await runAI(prompt, { operation: 'parseJobDescription' });
+    const text = await runAI(prompt, { operation: 'parseJobDescription', responseMimeType: 'application/json' });
     return parseJSON<AIJDAnalysis>(text);
   } catch (error) {
     logger.error({ service: 'ai.service', operation: 'parseJobDescription', error: (error as any)?.message });
@@ -460,7 +460,7 @@ Return:
   "overallFeedback": "<2-3 sentence summary>"
 }`;
 
-    const text = await runAI(prompt, { operation: 'compareResumeToJD' });
+    const text = await runAI(prompt, { operation: 'compareResumeToJD', responseMimeType: 'application/json', timeoutMs: 45000 });
     return parseJSON<AIResumeJDMatch>(text);
   } catch (error) {
     logger.error({ service: 'ai.service', operation: 'compareResumeToJD', error: (error as any)?.message });
