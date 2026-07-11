@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { LoadingScreen } from './components/common/LoadingScreen';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Lazy load pages
 const LandingPage = lazy(() => import('./pages/landing/LandingPage'));
@@ -39,7 +40,8 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
 
 export default function App() {
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Public */}
         <Route path="/" element={<LandingPage />} />
@@ -66,5 +68,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
+    </ErrorBoundary>
   );
 }

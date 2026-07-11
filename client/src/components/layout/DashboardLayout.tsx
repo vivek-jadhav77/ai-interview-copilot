@@ -3,6 +3,7 @@ import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -24,7 +25,9 @@ export default function DashboardLayout() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
             >
-              <Outlet />
+              <ErrorBoundary>
+                <Outlet />
+              </ErrorBoundary>
             </motion.div>
           </div>
         </main>
