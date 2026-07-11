@@ -1,8 +1,8 @@
-import { Menu, Sun, Moon, LogOut, User, ChevronDown } from 'lucide-react';
+import { Menu, Sun, Moon, LogOut, User, ChevronDown, Plus, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { getInitials } from '@/utils/helpers';
 
@@ -14,7 +14,9 @@ export const TopNav = ({ onMenuClick }: TopNavProps) => {
   const { user, logout } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = async () => {
     setShowUserMenu(false);
@@ -23,34 +25,61 @@ export const TopNav = ({ onMenuClick }: TopNavProps) => {
     navigate('/login');
   };
 
-  return (
-    <header className="h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 sm:px-6 flex-shrink-0 z-10 sticky top-0">
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-      {/* Left — menu toggle */}
-      <div className="flex items-center gap-2">
+  // Simple breadcrumb based on path
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  const pageName = pathParts.length > 0 
+    ? pathParts[0].charAt(0).toUpperCase() + pathParts[0].slice(1)
+    : 'Dashboard';
+
+  return (
+    <header className="h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 sm:px-6 flex-shrink-0 z-20 sticky top-0">
+
+      {/* Left — menu toggle & breadcrumb */}
+      <div className="flex items-center gap-4">
         <button
           onClick={onMenuClick}
-          className="p-2 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
+          className="p-1.5 -ml-1.5 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
           aria-label="Toggle navigation"
         >
           <Menu className="w-4 h-4" />
         </button>
+        
+        <div className="hidden sm:flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-slate-500 font-medium">
+            <LayoutDashboard className="w-4 h-4" />
+            <span>InterviewAI</span>
+          </div>
+          <span className="text-slate-300">/</span>
+          <span className="text-slate-900 font-medium">{pageName}</span>
+        </div>
       </div>
 
       {/* Right — actions */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-3">
 
-        {/* Streak indicator */}
-        {(user?.streak || 0) >= 3 && (
-          <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold mr-1">
-            🔥 {user?.streak} day streak
-          </div>
-        )}
+        <button
+          onClick={() => navigate('/interview/setup')}
+          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Interview</span>
+        </button>
 
-        {/* Theme toggle */}
+        <div className="w-px h-5 bg-gray-200 hidden sm:block mx-1" />
+
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
+          className="p-1.5 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors"
           aria-label={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} mode`}
           title={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} mode`}
         >
@@ -61,51 +90,49 @@ export const TopNav = ({ onMenuClick }: TopNavProps) => {
         </button>
 
         {/* User menu */}
-        <div className="relative ml-1">
+        <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowUserMenu((prev) => !prev)}
-            className="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-md hover:bg-slate-100 transition-colors"
+            className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-md hover:bg-slate-100 transition-colors"
             aria-expanded={showUserMenu}
             aria-haspopup="true"
           >
-            <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+            <div className="w-7 h-7 rounded-full bg-slate-100 border border-gray-200 flex items-center justify-center text-slate-600 text-xs font-semibold flex-shrink-0 shadow-sm">
               {user?.avatar
-                ? <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
-                : user?.name?.charAt(0).toUpperCase()
+                ? <img src={user.avatar} alt={user.name} className="w-7 h-7 rounded-full object-cover" />
+                : getInitials(user?.name || 'U')
               }
             </div>
-            <span className="hidden sm:block text-sm font-medium text-slate-700 max-w-[100px] truncate">
-              {user?.name}
-            </span>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
           </button>
 
           {showUserMenu && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setShowUserMenu(false)} />
-              <div className="absolute right-0 top-full mt-1.5 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
-                {/* User info */}
-                <div className="px-3 py-2 border-b border-gray-100">
-                  <p className="text-xs font-semibold text-slate-900 truncate">{user?.name}</p>
-                  <p className="text-xs text-slate-500 truncate">{user?.email}</p>
-                </div>
+            <div className="absolute right-0 top-full mt-1.5 w-56 bg-white border border-gray-200 rounded-xl shadow-lg shadow-black/5 z-50 py-1 overflow-hidden transform origin-top-right transition-all">
+              {/* User info */}
+              <div className="px-4 py-3 border-b border-gray-100">
+                <p className="text-sm font-semibold text-slate-900 truncate">{user?.name}</p>
+                <p className="text-xs text-slate-500 truncate mt-0.5">{user?.email}</p>
+              </div>
+              <div className="p-1">
                 <button
                   onClick={() => { navigate('/profile'); setShowUserMenu(false); }}
-                  className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors flex items-center gap-2.5"
                 >
-                  <User className="w-3.5 h-3.5 text-slate-400" />
+                  <User className="w-4 h-4 text-slate-400" />
                   Profile settings
                 </button>
-                <div className="h-px bg-gray-100 my-1" />
+              </div>
+              <div className="h-px bg-gray-100" />
+              <div className="p-1">
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2.5"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4 text-red-500" />
                   Log out
                 </button>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
