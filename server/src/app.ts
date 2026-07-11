@@ -64,6 +64,11 @@ const corsOptions: Parameters<typeof cors>[0] = {
       return callback(null, true);
     }
 
+    // Allow any Vercel preview deployment
+    if (/\.vercel\.app$/.test(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
     if (allowedOrigins.some(o => o.replace(/\/$/, '') === normalizedOrigin)) {
       callback(null, true);
     } else {
